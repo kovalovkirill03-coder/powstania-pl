@@ -63,7 +63,7 @@ CAMPAIGNS.push({
       map: { w: 40, h: 26, seed: 313, f: [['hill', 14, 13, 6], ['rect', 13, 12, 15, 14, 'h'], ['forest', 10, 6, 3], ['forest', 10, 20, 3], ['forest', 30, 4, 4], ['village', 27, 18, 3], ['field', 28, 11, 5], ['road', [[0, 13], [40, 14]]], ['trench', [[18, 8], [19, 13], [18, 18]]]] },
       P: [['pow_sl', 17, 10], ['pow_sl', 17, 16], ['pow_sl', 14, 13], ['km', 18, 12], ['km', 18, 15], ['art18', 10, 13]],
       E: [['niem18', 32, 9, { ai: 'attack' }], ['niem18', 32, 17, { ai: 'attack' }], ['niem18', 35, 13, { ai: 'attack' }], ['niem_km18', 30, 12, { ai: 'attack' }], ['niem_art18', 37, 9, { ai: 'attack' }], ['niem_art18', 37, 17, { ai: 'attack' }]],
-      R: [{ t: 100, side: 'E', u: [['niem18', 25, 0, { ai: 'attack' }], ['niem18', 25, 25, { ai: 'attack' }], ['panc_auto', 39, 14, { ai: 'attack' }]] }, { t: 200, side: 'E', u: [['niem18', 39, 6, { ai: 'attack' }], ['niem18', 39, 20, { ai: 'attack' }]] }],
+      R: [{ t: 100, side: 'E', u: [['niem18', 25, 0, { ai: 'attack' }], ['niem18', 25, 25, { ai: 'attack' }], ['panc_auto', 39, 14, { ai: 'attack' }]] }, { t: 200, side: 'E', u: [['niem18', 39, 6, { ai: 'attack' }], ['niem18', 39, 20, { ai: 'attack' }], ['niem18', 39, 13, { ai: 'attack' }], ['niem_art18', 39, 10, { ai: 'attack' }], ['panc_auto', 39, 16, { ai: 'attack' }]] }],
       obj: { type: 'hold', x: 14, y: 13, r: 5, time: 300 },
     },
   ],

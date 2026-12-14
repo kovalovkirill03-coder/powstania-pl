@@ -45,7 +45,7 @@ CAMPAIGNS.push({
         'On 18 November 1918 at Motovilivka the Sich Riflemen routed the Hetman’s units sent against them, many of them made up of Russian officers. The victory opened the road to Kyiv and convinced waverers that the Hetman would lose.',
         '18 листопада 1918 року під Мотовилівкою Січові стрільці розгромили вислані проти них гетьманські частини, значною мірою складені з російських офіцерів. Перемога відкрила шлях на Київ і переконала тих, хто вагався, що гетьман програє.'),
       map: { w: 42, h: 26, seed: 242, f: [['rail', [[42, 13], [0, 13]]], ['village', 12, 8, 3], ['village', 30, 19, 3], ['forest', 6, 20, 4], ['forest', 22, 4, 4], ['field', 20, 20, 5], ['hill', 10, 15, 2.5], ['road', [[0, 6], [42, 8]]]] },
-      P: [['sicz', 11, 11], ['sicz', 11, 16], ['sicz', 14, 8], ['pow_ua', 8, 18], ['ua_km', 12, 14], ['ua_art', 6, 13], ['cmd', 7, 10, { name: N('Jewhen Konowalec', 'Yevhen Konovalets', 'Євген Коновалець') }]],
+      P: [['sicz', 11, 11], ['sicz', 11, 16], ['sicz', 14, 8], ['sicz', 13, 19], ['pow_ua', 8, 18], ['ua_km', 12, 14], ['ua_art', 6, 13], ['cmd', 7, 10, { name: N('Jewhen Konowalec', 'Yevhen Konovalets', 'Євген Коновалець') }]],
       E: [['hetm_poc', 34, 13, { ai: 'attack', goal: [12, 13] }], ['hetm_ofic', 30, 10, { ai: 'attack' }], ['hetm_ofic', 30, 16, { ai: 'attack' }], ['serdiuk', 34, 9, { ai: 'attack' }], ['hetm_art', 38, 11, { ai: 'attack' }]],
       obj: { type: 'rout' },
     },

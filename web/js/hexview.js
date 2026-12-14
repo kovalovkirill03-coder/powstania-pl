@@ -198,6 +198,7 @@ function startAnim(e) {
     case 'die': { BV.corpses.push((BV.hd && corpseHD(u, s, B.spec.era || 1800)) || { x: s.x, y: s.y, spr: pxCorpse(u.d.col, !!u.armMax) }); s.vis = false; break; }
     case 'boom': BV.fx.push({ k: 'boom', x: hxX(e.i), y: hxY(e.i) - 6, t: 0, d: 600 }); sfx('cannon'); break;
     case 'round': BV.banner = { txt: T('round') + ' ' + e.n, t: 0, d: 1100 / Math.min(2, sp) }; a.d = 250 / sp; break;
+    case 'miss': BV.fx.push({ k: 'num', x: s.x, y: s.y - 30, t: 0, d: 900, txt: T('miss'), col: '#d8d0c0' }); for (let q = 0; q < 3; q++) BV.fx.push({ k: 'dust', x: s.x + (Math.random() - .5) * 30, y: s.y + 4, t: 0, d: 380, vx: 0, vy: -.02 }); break;
     case 'leave': s.vis = false; break;
     case 'spawn': s.vis = true; s.x = hxX(u.i); s.y = hxY(u.i); s.alpha = 0; break;
   }
@@ -305,7 +306,7 @@ function drawFx(c, now) {
     if (f.k === 'boom') { const r = Math.round(3 + k * 9); c.globalAlpha = 1 - k; c.fillStyle = k < .3 ? '#fff0a0' : k < .6 ? '#f08a30' : '#6a5a4a'; pxDisc(c, Math.round(f.x), Math.round(f.y - k * 6), r); if (k < .4) { c.fillStyle = '#fff'; pxDisc(c, Math.round(f.x), Math.round(f.y), Math.max(1, r - 4)); } c.globalAlpha = 1; }
     if (f.k === 'spark') { c.fillStyle = k < .5 ? '#fff0a0' : '#e08030'; for (let q = 0; q < 4; q++) c.fillRect(Math.round(f.x + Math.cos(q * 1.6) * k * 6), Math.round(f.y + Math.sin(q * 1.6) * k * 6), 1, 1); }
     if (f.k === 'dust') { c.globalAlpha = 1 - k; c.fillStyle = '#c8b898'; c.fillRect(Math.round(f.x + f.vx * f.t), Math.round(f.y + f.vy * f.t), 2, 2); c.globalAlpha = 1; }
-    if (f.k === 'num') { const y = Math.round(f.y - k * 12); c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; pxText(c, f.txt, Math.round(f.x - pxTextW(f.txt) / 2), y, f.col, '#140c06'); c.globalAlpha = 1; }
+    if (f.k === 'num') { const y = Math.round(f.y - k * 12); c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; if (/^[-+0-9%]+$/.test(f.txt)) pxText(c, f.txt, Math.round(f.x - pxTextW(f.txt) / 2), y, f.col, '#140c06'); else { c.font = 'bold 7px Georgia,serif'; c.textAlign = 'center'; c.lineWidth = 2; c.strokeStyle = '#140c06'; c.strokeText(f.txt, f.x, y + 6); c.fillStyle = f.col; c.fillText(f.txt, f.x, y + 6); c.textAlign = 'left'; } c.globalAlpha = 1; }
   }
 }
 function pxDisc(c, x, y, r) { for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); c.fillRect(x - w, y + dy, w * 2 + 1, 1); } }
@@ -374,7 +375,7 @@ function hud(force) {
     html = (u.side === 'P' && !B.auto ? `<span class="tn">${T('yourMove')}</span> ` : `<span class="tn e">${u.side === 'P' ? T('autoMove') : T('enemyMove')}</span> `) + unitInfo(u);
     if (pd && (pd.mode === 'shoot' || pd.mode === 'melee')) {
       const pv = pd.pv, a = Math.round(pv.a), b = Math.round(pv.b);
-      html += `<div class="pv">${pd.mode === 'shoot' ? '➶ ' + T('shoot') + (pv.far ? ' (½)' : '') : '⚔ ' + T('attack') + (pv.charge ? ' · ' + T('charge') + '!' : '')} → ${uname(pd.t)}: ${pv.arm ? T('armour') + ' −' + a + '…' + b : T('kills') + ' ' + a + '–' + b}</div>`;
+      html += `<div class="pv">${pd.mode === 'shoot' ? '➶ ' + T('shoot') + ' · ' + T('hitChance') + ' ' + Math.round(pv.hit * 100) + '%' : '⚔ ' + T('attack') + (pv.charge ? ' · ' + T('charge') + '!' : '')} → ${uname(pd.t)}: ${pv.arm ? T('armour') + ' −' + a + '…' + b : T('kills') + ' ' + a + '–' + b}</div>`;
     } else if (pd && pd.mode === 'no') html += `<div class="pv">✗ ${T(pd.why || 'noEffect')} — ${uname(pd.t)}</div>`;
     else if (pd && pd.mode === 'info') html += `<div class="pv">${unitInfo(pd.t)}</div>`;
   }

@@ -189,7 +189,13 @@ function pathTo(R, i) { const p = []; while (i >= 0 && R.cost[i] > 0) { p.push(i
 
 // ---------- combat maths ----------
 function sideMul(u) { return (u.side === 'P' ? B.diff.p : B.diff.e) * u.fireM * (.5 + Math.min(Math.max(u.mor, 0), 100) / 200); }
-const maxRange = u => u.d.cls === 'art' ? 99 : effRange(u) * 2 ;   // guns reach across the whole field (half power beyond range)
+const maxRange = u => 99;   // every shooter can reach across the whole field; distance lowers the hit chance instead
+// hit chance by distance as a share of the field width: 25% → 75%, 50% → 40%, 100% → 10% (point blank 95%)
+function hitP(u, t, from) {
+  const f = hDist(from == null ? u.i : from, t.i) / Math.max(1, B.map.C - 1), P = [[0, .95], [.25, .75], [.5, .4], [1, .1]];
+  for (let k = 1; k < P.length; k++) if (f <= P[k][0]) { const [x0, y0] = P[k - 1], [x1, y1] = P[k]; return y0 + (y1 - y0) * (f - x0) / (x1 - x0); }
+  return .1;
+}
 function effRange(u) { return u.hr + (hTer(u.i) === 'H' ? 1 : 0); }
 function canShoot(u, t) {
   if (!isRanged(u) || u.rout || !alive(t) || t.side === u.side) return false;
@@ -230,10 +236,10 @@ const canStartMelee = u => u.d.mel > 0 && !['art', 'mg', 'tank', 'train'].includ
 function canHurtMelee(u, t) { return t.arm ? !!u.d.at : u.d.mel > 0; }
 function shotCas(u, t, rf) {
   const d = hDist(u.i, t.i), hr = effRange(u); if (d > maxRange(u)) return 0;
-  const acc = (d <= hr ? 1 : .5) * (hTer(u.i) === 'H' ? 1.1 : 1), mul = sideMul(u) * (t.def ? .8 : 1), cls = u.d.cls;
+  const acc = hTer(u.i) === 'H' ? 1.1 : 1, mul = sideMul(u) * (t.def ? .8 : 1), cls = u.d.cls;
   const cover = Math.min(.8, Math.max(TER[hTer(t.i)].cv, fortOf(t)) + (t.marchR === B.round || t.marchR === B.round - 1 && t.marchQ > B.qi ? .2 : 0));   // units on the march are harder to hit
   if (t.arm) { if (cls === 'art') return u.d.fire * 10 * acc * rf * mul; return u.d.at ? u.d.at * 1.2 * acc * rf * mul : 0; }
-  if (cls === 'art') return u.d.fire * 3.2 * (d <= hr ? 1 : .8) * acc * (1 - cover * .6) * rf * mul;
+  if (cls === 'art') return u.d.fire * 3.2 * acc * (1 - cover * .6) * rf * mul;
   let cas;
   if (cls === 'mg' || cls === 'tank' || cls === 'train') { cas = u.d.fire * 42 * acc * (1 - cover) * rf * mul * Math.min(1, u.men / 3); if (cls !== 'mg') cas *= 1.2; }
   else cas = Math.min(u.men, 60) * u.d.fire * 4.2 * acc * (1 - cover) * rf * mul * (hasTr(u, 'volley') ? 1.3 : 1);   // volley: three ranks, one fires while two reload
@@ -314,6 +320,7 @@ function actShoot(u, t) {
   faceTo(u, t); const cls = u.d.cls; u.firedR = B.round;
   ev({ k: 'shot', id: u.id, to: t.i, tid: t.id, kind: cls === 'art' ? 'shell' : (cls === 'mg' || cls === 'tank' || cls === 'train') ? 'burst' : u.k === 'tatar' ? 'arrow' : 'ball' });
   const rf = .8 + Math.random() * .4;
+  if (Math.random() > hitP(u, t)) { ev({ k: 'miss', id: t.id }); endTurn(); return true; }   // missed
   if (t.arm) dmgArm(t, shotCas(u, t, rf));
   else {
     applyCas(t, shotCas(u, t, rf), u, cls === 'art' ? 'art' : 'fire');
@@ -375,7 +382,7 @@ function aiTurn(u) {
     if (o.type === 'escape' && !adj.length) { const near = new Set(); for (const t of foes) for (const j of hNb(t.i)) near.add(j); return aiGoTo(u, i => onEdge(i, o.edge), i => edgeDist(i, o.edge) + (near.has(i) ? 3 : 0), near) || aiStand(u); }
     if ((o.type === 'capture' || o.type === 'hold') && B.zone && !inZone(u) && !adj.length && !(isRanged(u) && bestShot(u, foes))) return aiGoTo(u, i => hDist(i, B.zone.i) <= B.zone.r, i => hDist(i, B.zone.i)) || aiStand(u);
   }
-  const shot = bestShot(u, foes);
+  const shot0 = bestShot(u, foes), shot = shot0 && (hitP(u, shot0) >= .35 || mode !== 'attack' || u.mp === 0 || u.d.cls === 'art') ? shot0 : null;   // long shots only when there is nothing better to do
   if (u.d.cls === 'cmd') {
     if (adj.length) return actAttack(u, bestMelee(u, adj, null).t, u.i);
     if (shot) return actShoot(u, shot);
@@ -400,15 +407,15 @@ function aiTurn(u) {
   if (isRanged(u) && !isShock(u)) {
     const hr = u.hr;
     const seeFrom = (i, t) => { const s0 = u.i; u.i = i; const ok = canSee(u, t); u.i = s0; return ok; };
-    return aiGoTo(u, i => foes.some(t => hDist(i, t.i) <= hr && (!t.arm || u.d.at || u.d.cls === 'art') && seeFrom(i, t)), i => Math.min(...foes.map(t => hDist(i, t.i))) - hr) || aiStand(u);
+    return aiGoTo(u, i => foes.some(t => hDist(i, t.i) <= hr && (!t.arm || u.d.at || u.d.cls === 'art') && seeFrom(i, t)), i => Math.min(...foes.map(t => hDist(i, t.i))) - hr) || (shot0 ? actShoot(u, shot0) : aiStand(u));
   }
   return aiGoTo(u, i => foes.some(t => hDist(i, t.i) === 1 && canHurtMelee(u, t)), i => Math.min(...foes.filter(t => canHurtMelee(u, t)).map(t => hDist(i, t.i)).concat([99]))) || aiStand(u);
 }
 function aiStand(u) { return hasTr(u, 'tabor') && B.forts.get(u.i) !== u.side && foesOf(u).some(t => hDist(t.i, u.i) <= 6) ? actFort(u) : actDefend(u); }
-function canMeleeAny(u) { return u.d.mel > 0 && !['art', 'mg', 'tank', 'train'].includes(u.d.cls) && (isShock(u) || !isRanged(u) || u.d.mel >= .6 || B.auto || u.side === 'E'); }
+function canMeleeAny(u) { return u.d.mel > 0 && !['art', 'mg', 'tank', 'train'].includes(u.d.cls) && (isShock(u) || !isRanged(u)); }   // riflemen do not charge across the field: they move to a firing position (melee only when the foe is already adjacent)
 function bestShot(u, foes) {
   if (!isRanged(u)) return null; let best = null, bs = 0;
-  for (const t of foes) { if (!canShoot(u, t)) continue; let s = t.arm ? shotCas(u, t, 1) / t.armMax * 60 : shotCas(u, t, 1) / Math.max(10, t.men) * 60; if (t.rout) s *= .4; if (t.isCmd) s *= 1.3; if (u.d.cls === 'art') s += hNb(t.i).filter(j => { const o = uAt(j); return o && o.side === t.side; }).length * .8; if (s > bs) { bs = s; best = t; } }
+  for (const t of foes) { if (!canShoot(u, t)) continue; let s = (t.arm ? shotCas(u, t, 1) / t.armMax * 60 : shotCas(u, t, 1) / Math.max(10, t.men) * 60) * hitP(u, t); if (t.rout) s *= .4; if (t.isCmd) s *= 1.3; if (u.d.cls === 'art') s += hNb(t.i).filter(j => { const o = uAt(j); return o && o.side === t.side; }).length * .8; if (s > bs) { bs = s; best = t; } }
   return best;
 }
 function bestMelee(u, cands, R) {
@@ -471,7 +478,7 @@ function end(win) {
 }
 // expected damage range for the UI
 function preview(u, t, from) {
-  if (canShoot(u, t) && from == null) { const a = shotCas(u, t, .8), b = shotCas(u, t, 1.2); return { kind: 'shot', a, b, arm: !!t.arm, far: hDist(u.i, t.i) > effRange(u) }; }
+  if (canShoot(u, t) && from == null) { const a = shotCas(u, t, .8), b = shotCas(u, t, 1.2); return { kind: 'shot', a, b, arm: !!t.arm, hit: hitP(u, t) }; }
   const R = from != null && from !== u.i ? reach(u) : null, moved = R ? pathTo(R, from).length : 0;
   const save = u.i; if (from != null) u.i = from;
   const a = meleeCas(u, t, moved, .8, false), b = meleeCas(u, t, moved, 1.2, false); u.i = save;

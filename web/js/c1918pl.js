@@ -60,7 +60,7 @@ CAMPAIGNS.push({
         'In January 1919 there was fierce fighting for Szubin; on 11 January the insurgents took the town. The northern front along the Noteć was one of the hardest — the Germans had artillery and armoured trains there, and fighting continued right up to the Armistice of Trier.',
         'У січні 1919 року за Шубін точилися запеклі бої; 11 січня повстанці опанували місто. Північний фронт над Нотеццю був одним із найважчих — німці мали там артилерію й бронепоїзди, а бої тривали аж до перемир’я в Трірі.'),
       map: { w: 40, h: 26, seed: 283, winter: true, f: [['village', 20, 13, 5, .55], ['rail', [[40, 4], [25, 9], [20, 26]]], ['road', [[0, 13], [40, 13]]], ['river', [[0, 22], [14, 21], [40, 23]], 1], ['forest', 5, 5, 4], ['field', 32, 18, 5], ['swamp', 34, 8, 3]] },
-      P: [['pow18', 8, 10], ['pow18', 8, 16], ['pow18', 11, 13], ['km', 10, 8], ['art18', 4, 13], ['cmd', 5, 15, { name: N('Dowódca frontu północnego', 'Northern front commander', 'Командир північного фронту') }]],
+      P: [['pow18', 8, 10], ['pow18', 8, 16], ['pow18', 11, 13], ['pow18', 9, 19], ['km', 10, 8], ['art18', 4, 13], ['cmd', 5, 15, { name: N('Dowódca frontu północnego', 'Northern front commander', 'Командир північного фронту') }]],
       E: [['niem18', 19, 11], ['niem18', 21, 15], ['niem_km18', 20, 13], ['niem_art18', 27, 13]],
       R: [{ t: 130, side: 'E', u: [['panc_auto', 39, 13, { ai: 'attack' }], ['niem18', 39, 10, { ai: 'attack' }]], msg: N('Niemiecki kontratak z samochodem pancernym!', 'German counterattack with an armoured car!', 'Німецька контратака з бронеавтомобілем!') }],
       obj: { type: 'rout' },
