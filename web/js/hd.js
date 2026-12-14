@@ -263,6 +263,7 @@ function drawHeroes(g, W, H, now) {
 
 // briefing / info portrait from the painting; null when not loaded
 function puPortrait(k, d, era, side, name) {
+  if (PU.noRead) return null;
   const n = puName({ k, d, side, name }, era), im = puImg(n); if (!im) return null;
   const cv = hdCanvas(96, 96), g = cv.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   const sky = g.createLinearGradient(0, 0, 0, 96); sky.addColorStop(0, '#6f8fb8'); sky.addColorStop(.55, '#b8c8cc'); sky.addColorStop(.62, '#6a8a40'); sky.addColorStop(1, '#3e5e24'); g.fillStyle = sky; g.fillRect(0, 0, 96, 96);

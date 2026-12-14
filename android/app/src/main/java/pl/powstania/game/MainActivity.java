@@ -19,6 +19,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
+        s.setAllowFileAccessFromFileURLs(true);   // painted sprites must not taint canvases read back with toDataURL (briefing portraits, turn queue)
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);

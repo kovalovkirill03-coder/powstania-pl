@@ -364,7 +364,7 @@ const pxTextW = s => String(s).length * 4 - 1;
 const PXPORT = {};
 function unitPortrait(k, d, era, side, name) {
   const key = k + '|' + era + '|' + (side || 'P') + '|' + JSON.stringify(name || ''); if (PXPORT[key]) return PXPORT[key];
-  if (typeof puPortrait === 'function' && typeof PU !== 'undefined' && PU.done) { const hd = puPortrait(k, d, era, side || 'P', name); if (hd) return PXPORT[key] = hd; }
+  if (typeof puPortrait === 'function' && typeof PU !== 'undefined' && PU.done) { try { const hd = puPortrait(k, d, era, side || 'P', name); if (hd) return PXPORT[key] = hd; } catch (e) { PU.noRead = true; } }   // a tainted canvas (file:// WebView) falls back to pixel art
   const lo = document.createElement('canvas'); lo.width = lo.height = 32; const c = lo.getContext('2d');
   for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
     const sky = y < 20, n = pxH(x, y, 5);
