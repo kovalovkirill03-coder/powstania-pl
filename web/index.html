@@ -159,9 +159,13 @@ button.on{background:linear-gradient(#b8862e,#6a4614);border-color:var(--gold2);
 </style>
 </head>
 <body>
-<div id="splash"><div class="sp1">Sponsored by</div><div class="sp2">LO Piastów</div><div class="sp3">im. Adama Mickiewicza</div></div>
+<div id="splash"><div class="sp1"></div><div class="sp2"></div><div class="sp3"></div></div>
 <script>(() => { const e = document.getElementById('splash'), go = () => { e.classList.add('off'); setTimeout(() => e.remove(), 700); };
-  if (/battle=|cmap=/.test(location.hash)) return e.remove(); e.onclick = go; setTimeout(go, 2600); })();</script>
+  if (/battle=|cmap=/.test(location.hash)) return e.remove();
+  let l = 'pl'; try { l = JSON.parse(localStorage.getItem('powstania_pl_v1') || '{}').lang || 'pl'; } catch (x) { }
+  const t = { pl: ['Sponsor', 'LO im. Adama Mickiewicza', 'w Piastowie'], en: ['Sponsored by', 'Adam Mickiewicz High School', 'in Piastów'], uk: ['Спонсор', 'Ліцей імені Адама Міцкевича', 'у Пястуві'] }[l] || [];
+  e.querySelectorAll('div').forEach((d, i) => d.textContent = t[i] || '');
+  e.onclick = go; setTimeout(go, 2600); })();</script>
 <div id="menu" class="scr on">
   <canvas id="menuMap"></canvas>
   <div class="langs" id="langs"></div>
