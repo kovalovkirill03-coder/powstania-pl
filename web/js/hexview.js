@@ -1,5 +1,5 @@
 // ================= Hex battle view: pixel-art rendering, animation playback, input, HUD =================
-const HV = { W: 28, RS: 24, H: 32, M: 14, TOP: 46 };   // hex pixel size, row step, margins
+const HV = { W: 28, RS: 24, H: 32, M: 14, TOP: 46, K: 3 };   // K: scene supersampling for the painted art   // hex pixel size, row step, margins
 const BV = { cv: null, ctx: null, sc: null, sctx: null, terr: null, own: null, SW: 0, SH: 0, s: 2, ox: 0, oy: 0, raf: 0, last: 0, ptrs: new Map(), pinch: null, onEnd: null,
   ds: new Map(), evq: [], anim: null, fx: [], corpses: [], hover: -1, pend: null, R: null, Rkey: '', spd: 1, aiT: 0, endT: 0, ended: false, qKey: '', banner: null, userCam: false };
 
@@ -195,7 +195,7 @@ function startAnim(e) {
     case 'melee': { const t = B.byId.get(e.tid), tx = t ? dsOf(t).x : s.x; if (Math.abs(tx - s.x) > 1) s.face = tx > s.x ? 1 : -1; } if (e.charge) sfx('charge'); else sfx('shot'); break;
     case 'hit': { const t = u, ts = s; ts.flash = 160 / sp; ts.men = e.men; if (e.arm) ts.arm = t.arm; BV.fx.push({ k: 'num', x: ts.x, y: ts.y - 30, t: 0, d: 900, txt: e.arm ? '-' + Math.round(e.arm) : '-' + Math.max(1, Math.round(e.cas)), col: t.side === 'P' ? '#ff6a50' : '#ffe070' });
       for (let q = 0; q < 4; q++) BV.fx.push({ k: 'dust', x: ts.x + (Math.random() - .5) * 12, y: ts.y - 4 - Math.random() * 10, t: 0, d: 380, vx: (Math.random() - .5) * .03, vy: -.02 }); break; }
-    case 'die': { BV.corpses.push({ x: s.x, y: s.y, spr: pxCorpse(u.d.col, !!u.armMax) }); s.vis = false; break; }
+    case 'die': { BV.corpses.push((BV.hd && corpseHD(u, s, B.spec.era || 1800)) || { x: s.x, y: s.y, spr: pxCorpse(u.d.col, !!u.armMax) }); s.vis = false; break; }
     case 'boom': BV.fx.push({ k: 'boom', x: hxX(e.i), y: hxY(e.i) - 6, t: 0, d: 600 }); sfx('cannon'); break;
     case 'round': BV.banner = { txt: T('round') + ' ' + e.n, t: 0, d: 1100 / Math.min(2, sp) }; a.d = 250 / sp; break;
     case 'leave': s.vis = false; break;
@@ -229,7 +229,7 @@ function impactFx(e) {
 // ---------- render ----------
 function render(now) {
   const cv = BV.cv, W = cv.width, H = cv.height, c = BV.sctx, sc = BV.sc;
-  c.drawImage(BV.terr, 0, 0);
+  c.imageSmoothingEnabled = BV.hd; c.drawImage(BV.terr, 0, 0, BV.SW, BV.SH); c.imageSmoothingEnabled = false;
   const cur = B.cur, mine = !B.over && playerControls(cur) && !BV.anim && !BV.evq.length;
   // objective markings
   if (B.zone) for (let i = 0; i < B.map.C * B.map.R; i++) if (hDist(i, B.zone.i) <= B.zone.r) drawHex(c, i, 'rgba(255,215,90,.13)', (now / 300 | 0) % 2 ? 'rgba(255,215,90,.55)' : 'rgba(255,215,90,.35)', false);
@@ -247,30 +247,33 @@ function render(now) {
     }
   }
   if (cur && alive(cur) && !B.over) { const s = dsOf(cur); const g = (now / 250 | 0) % 2; c.drawImage(hexSprite(null, g ? '#ffe070' : '#c89a30', true), Math.floor(BV.anim && BV.anim.e.id === cur.id ? s.x : hxX(cur.i)) - 17, Math.floor(BV.anim && BV.anim.e.id === cur.id ? s.y : hxY(cur.i)) - 19); }
-  for (const k of BV.corpses) c.drawImage(k.spr, Math.round(k.x - 10), Math.round(k.y + 1));
-  if (B.forts) for (const [i] of B.forts) { const x = Math.round(hxX(i)), y = Math.round(hxY(i)); c.drawImage(pxWagon(0), x - 14, y - 12); c.drawImage(pxWagon(1), x + 1, y - 13); c.drawImage(pxWagon(1), x - 13, y + 5); c.drawImage(pxWagon(0), x + 1, y + 6); }
+  for (const k of BV.corpses) if (k.im) drawCorpseHD(c, k); else c.drawImage(k.spr, Math.round(k.x - 10), Math.round(k.y + 1));
+  if (B.forts && BV.hd && PART.img.o_wagon) { const im = PART.img.o_wagon, w = 13, h = w * im.height / im.width; c.imageSmoothingEnabled = true; for (const [i] of B.forts) { const x = hxX(i), y = hxY(i); for (const [dx, dy, f] of [[-7, -2, 1], [7, -3, -1], [-7, 9, -1], [7, 8, 1]]) { c.save(); c.translate(x + dx, y + dy); c.scale(f, 1); c.drawImage(im, -w / 2, -h, w, h); c.restore(); } } c.imageSmoothingEnabled = false; }
+  else if (B.forts) for (const [i] of B.forts) { const x = Math.round(hxX(i)), y = Math.round(hxY(i)); c.drawImage(pxWagon(0), x - 14, y - 12); c.drawImage(pxWagon(1), x + 1, y - 13); c.drawImage(pxWagon(1), x - 13, y + 5); c.drawImage(pxWagon(0), x + 1, y + 6); }
   // units back to front
   const era = B.spec.era || 1800, list = B.units.filter(u => dsOf(u).vis);   // the view hides a unit only when its death/exit is played
   list.sort((a, b) => dsOf(a).y - dsOf(b).y);
   for (const u of list) drawUnit(c, u, now, era);
   drawFx(c, now);
   // blit scene to screen
-  const g = BV.ctx; g.imageSmoothingEnabled = false; g.fillStyle = '#100c08'; g.fillRect(0, 0, W, H);
+  const g = BV.ctx; g.imageSmoothingEnabled = !!BV.hd; g.imageSmoothingQuality = 'high'; g.fillStyle = '#100c08'; g.fillRect(0, 0, W, H);
   g.drawImage(sc, Math.round(BV.ox), Math.round(BV.oy), BV.SW * BV.s, BV.SH * BV.s);
+  if (BV.hd) drawHeroes(g, W, H, now);
   if (BV.banner) { const b = BV.banner; const k = b.t / b.d; if (k < 1) { g.globalAlpha = k < .15 ? k / .15 : k > .7 ? (1 - k) / .3 : 1; const fs = Math.round(Math.min(W, H) * .07); g.font = `bold ${fs}px Georgia,serif`; g.textAlign = 'center'; g.lineWidth = Math.max(3, fs / 8); g.strokeStyle = '#1a0e04'; g.strokeText(b.txt, W / 2, H * .42); g.fillStyle = '#f6dc8a'; g.fillText(b.txt, W / 2, H * .42); g.textAlign = 'left'; g.globalAlpha = 1; } }
 }
 function drawUnit(c, u, now, era) {
   const s = dsOf(u), cls = u.d.cls, crew = cls === 'art' || cls === 'mg' || cls === 'at' && false;
   const idleFr = s.fr === 0 && !u.rout && cls !== 'tank' && cls !== 'train' && ((now / 600 + u.seed) | 0) % 5 === 0 ? 0 : s.fr;
-  const f = crew ? pxCrewSprite(u, idleFr, era) : pxUnitSprite(u, idleFr, era);
   const x = Math.round(s.x + s.lunge * s.face), y = Math.round(s.y + 8), fly = u.k === 'samolot' ? -10 + Math.round(Math.sin(now / 400 + u.seed) * 2) : 0;
-  // shadow
-  c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(x - 8, y - 1, 17, 2); c.fillRect(x - 6, y - 2, 13, 4);
-  c.globalAlpha = s.alpha * (u.rout ? .8 : 1);
-  const spr = s.flash > 0 ? pxFlash(f.spr) : f.spr;
-  if (s.face < 0) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(spr, -f.ax, y - f.ay + fly); c.restore(); }
-  else c.drawImage(spr, x - f.ax, y - f.ay + fly);
-  c.globalAlpha = 1;
+  if (!(BV.hd && drawUnitHD(c, u, s, now, era))) {
+    const f = crew ? pxCrewSprite(u, idleFr, era) : pxUnitSprite(u, idleFr, era);
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(x - 8, y - 1, 17, 2); c.fillRect(x - 6, y - 2, 13, 4);
+    c.globalAlpha = s.alpha * (u.rout ? .8 : 1);
+    const spr = s.flash > 0 ? pxFlash(f.spr) : f.spr;
+    if (s.face < 0) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(spr, -f.ax, y - f.ay + fly); c.restore(); }
+    else c.drawImage(spr, x - f.ax, y - f.ay + fly);
+    c.globalAlpha = 1;
+  }
   if (!u.armMax && s.men < .5 || u.armMax && s.arm <= 0) return;
   // stack plate with count, hp and morale stripes
   const txt = u.armMax ? Math.round(Math.max(0, s.arm) / u.armMax * 100) + '%' : String(Math.max(1, Math.ceil(s.men)));
@@ -502,12 +505,14 @@ function loop(ts) {
   BV.raf = requestAnimationFrame(loop);
 }
 function openBattle(spec, opt, onEnd) {
+  if (typeof PART !== 'undefined' && !PART.done) { PART.p.then(() => { PART.done = true; openBattle(spec, opt, onEnd); }); return; }
   startBattle(spec, opt);
   BV.cv = document.getElementById('bcv'); BV.ctx = BV.cv.getContext('2d'); BV.onEnd = onEnd; BV.ended = false; BV.endT = 0; BV.last = 0;
   BV.ds = new Map(); BV.evq = []; BV.anim = null; BV.fx = []; BV.corpses = []; BV.hover = -1; BV.pend = null; BV.Rkey = ''; BV.qKey = ''; BV.userCam = false;
   BV.started = false; for (const u of B.units) dsOf(u); BV.started = true;
-  buildOwn(); BV.terr = paintTerrain();
-  BV.sc = document.createElement('canvas'); BV.sc.width = BV.SW; BV.sc.height = BV.SH; BV.sctx = BV.sc.getContext('2d'); BV.sctx.imageSmoothingEnabled = false;
+  buildOwn(); BV.hd = typeof PART !== 'undefined' && PART.ready; BV.terr = BV.hd ? paintTerrainHD() : paintTerrain(); if (BV.hd) puPreload(B.units, B.spec.era || 1800);
+  const KK = BV.hd ? HV.K : 1;
+  BV.sc = document.createElement('canvas'); BV.sc.width = BV.SW * KK; BV.sc.height = BV.SH * KK; BV.sctx = BV.sc.getContext('2d'); BV.sctx.setTransform(KK, 0, 0, KK, 0, 0); BV.sctx.imageSmoothingEnabled = false;
   B.ev = B.ev.filter(e => e.k === 'round');
   pullEvents();
   bindInput(BV.cv);

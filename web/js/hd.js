@@ -1,0 +1,257 @@
+// ================= Painted battlefield: hand-painted textures and sprites (img/), drawn at HV.K× scene resolution =================
+const PART = { img: {}, ready: false, p: null };
+const PART_LIST = ['b_church', 'b_cottage', 'b_khata', 'b_manor', 'b_ruin', 'b_tenement', 'b_tenement_ruin', 'b_townhouse', 'b_windmill', 'bw_khata',
+  'f_hedgehogs', 'f_hedgehogs2', 'f_mgnest', 'f_rampart', 'f_stakes', 'f_trench', 'f_wreck', 'o_barricade', 'o_wagon', 'o_well',
+  'p_boulders', 'p_fence', 'p_haystack', 'p_log', 'p_reeds', 'p_stump', 'pw_boulders', 'pw_haystack',
+  't_birch', 't_dead', 't_oak', 't_pine', 't_shrub', 't_willow', 'tw_oak', 'tw_pine', 'tw_shrub'];
+const PART_TEX = ['x_cobble', 'x_dirt', 'x_earth', 'x_grass', 'x_marsh', 'x_snow', 'x_water', 'x_wheat'];
+PART.p = Promise.all([...PART_LIST.map(n => [n, 'png']), ...PART_TEX.map(n => [n, 'jpg'])].map(([n, e]) => new Promise(res => {
+  const im = new Image(); im.onload = () => { PART.img[n] = im; res(); }; im.onerror = () => res(); im.src = `img/${n}.${e}`;
+}))).then(() => { PART.ready = PART_LIST.every(n => PART.img[n]) && PART_TEX.every(n => PART.img[n]); });
+
+function hdCanvas(w, h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; }
+
+// which texture covers a terrain kind
+function hdTex(k, m) {
+  const win = m.winter;
+  if (k === 'w' || k === 'b') return 'x_water';
+  if (k === 't') return 'x_cobble';
+  if (k === 'o' || k === 'u') return win ? 'x_snow' : 'x_earth';
+  if (k === 'h') return m.urban ? 'x_cobble' : win ? 'x_snow' : 'x_grass';
+  if (k === 's') return win ? 'x_snow' : 'x_marsh';
+  if (k === 'f') return win ? 'x_snow' : 'x_wheat';
+  return win ? 'x_snow' : 'x_grass';
+}
+
+function paintTerrainHD() {
+  const m = B.map, win = m.winter, K = HV.K, SW = BV.SW, SH = BV.SH, own = BV.own, seed = (B.spec.map && B.spec.map.seed) || 1;
+  const era = B.spec.era || 1800, region = typeof CUR !== 'undefined' && CUR ? CUR.region : 'PL', N = m.C * m.R;
+  const cv = hdCanvas(SW * K, SH * K), c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  const HZ = HV.M + HV.TOP - 8;
+  // ---- terrain kind per scene pixel, with wobbly borders so the land does not look cut into hexagons ----
+  const kindAt = new Array(SW * SH);
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    let i = own[y * SW + x];
+    const jx = x + Math.round((vnoise(x / 8, y / 8, seed + 21) - .5) * 12), jy = y + Math.round((vnoise(x / 8, y / 8, seed + 37) - .5) * 12);
+    const j = jx >= 0 && jy >= 0 && jx < SW && jy < SH ? own[jy * SW + jx] : -1;
+    if (j >= 0) i = j;
+    if (i < 0) { for (let r = 2; r < 60 && i < 0; r += 2) for (const [dx, dy] of [[0, r], [0, -r], [r, 0], [-r, 0], [r, r], [-r, r], [r, -r], [-r, -r]]) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < SW && yy < SH && own[yy * SW + xx] >= 0) { i = own[yy * SW + xx]; break; } } }
+    kindAt[y * SW + x] = i < 0 ? 'g' : m.g[i] === 'r' || m.g[i] === 'R' ? 'g' : m.g[i];
+  }
+  const texOf = new Array(SW * SH); for (let q = 0; q < SW * SH; q++) texOf[q] = hdTex(kindAt[q], m);
+  const pat = (n, sc) => { const p = c.createPattern(PART.img[n], 'repeat'); p.setTransform(new DOMMatrix().scale(sc || 1)); return p; };
+  const mask = (test, blur) => {
+    const mc = hdCanvas(SW, SH), mx = mc.getContext('2d'), id = mx.createImageData(SW, SH);
+    for (let q = 0; q < SW * SH; q++) if (test(q)) id.data[q * 4 + 3] = 255;
+    mx.putImageData(id, 0, 0);
+    const big = hdCanvas(SW * K, SH * K), bx = big.getContext('2d'); bx.imageSmoothingEnabled = true; if (blur) bx.filter = `blur(${blur}px)`;
+    bx.drawImage(mc, 0, 0, SW * K, SH * K); return big;
+  };
+  const layer = (texName, msk, sc, alpha) => {
+    const t = hdCanvas(SW * K, SH * K), tx = t.getContext('2d');
+    tx.fillStyle = pat(texName, sc); tx.fillRect(0, 0, SW * K, SH * K);
+    tx.globalCompositeOperation = 'destination-in'; tx.drawImage(msk, 0, 0);
+    c.globalAlpha = alpha || 1; c.drawImage(t, 0, 0); c.globalAlpha = 1;
+  };
+  // base ground everywhere, then every other texture on top through a soft mask
+  const baseTex = m.urban ? 'x_cobble' : win ? 'x_snow' : 'x_grass';
+  c.fillStyle = pat(baseTex, .9); c.fillRect(0, 0, SW * K, SH * K);
+  if (!m.urban && !win) layer('x_earth', mask(q => kindAt[q] === 'F', 6 * K), .9, .35);                     // forest floor
+  if (texOf.includes('x_water')) layer(win ? 'x_snow' : 'x_dirt', mask(q => texOf[q] === 'x_water', 5 * K), .8);   // muddy shore
+  for (const tn of ['x_wheat', 'x_marsh', 'x_earth', 'x_cobble', 'x_snow', 'x_grass', 'x_water']) {
+    if (tn === baseTex || !texOf.includes(tn)) continue;
+    layer(tn, mask(q => texOf[q] === tn, (tn === 'x_water' ? 1.5 : 2.5) * K), tn === 'x_cobble' ? .55 : .9, tn === 'x_marsh' ? .8 : 1);
+  }
+  if (win && texOf.some((t, q) => kindAt[q] === 's')) { c.globalAlpha = .45; c.drawImage(mask(q => kindAt[q] === 's', 3 * K), 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#7c8c90'; c.globalAlpha = .25; c.fillRect(0, 0, SW * K, SH * K); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
+  // hills: lit tops, shaded southern slopes
+  if (kindAt.includes('H')) {
+    const hm = mask(q => kindAt[q] === 'H', 5 * K);
+    const lit = hdCanvas(SW * K, SH * K), lx = lit.getContext('2d'); lx.drawImage(hm, 0, 0); lx.globalCompositeOperation = 'source-in'; lx.fillStyle = 'rgba(255,250,210,.22)'; lx.fillRect(0, 0, SW * K, SH * K);
+    const sh = hdCanvas(SW * K, SH * K), sx = sh.getContext('2d'); sx.drawImage(hm, 0, 0); sx.globalCompositeOperation = 'destination-out'; sx.drawImage(hm, 0, -5 * K); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = 'rgba(30,40,10,.35)'; sx.fillRect(0, 0, SW * K, SH * K);
+    c.drawImage(lit, 0, 0); c.drawImage(sh, 0, 0);
+  }
+  // broad light and shade, and a vignette
+  {
+    const w = Math.ceil(SW / 4), h = Math.ceil(SH / 4), nc = hdCanvas(w, h), nx = nc.getContext('2d'), id = nx.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = vnoise(x / 12, y / 10, seed + 50), o = (y * w + x) * 4; if (n < .5) { id.data[o + 3] = (.5 - n) * 150; } else { id.data[o] = 255; id.data[o + 1] = 245; id.data[o + 2] = 200; id.data[o + 3] = (n - .5) * 70; } }
+    nx.putImageData(id, 0, 0); c.drawImage(nc, 0, 0, SW * K, SH * K);
+  }
+  // ---- roads, bridges, rails ----
+  const tm = B.tile, TX = x => (HV.M + 14 * x + 14) * K, TY = y => (HV.M + HV.TOP + 12 * y + 10) * K;
+  const tat = (x, y) => (x < 0 || y < 0 || x >= tm.W || y >= tm.H) ? null : tm.g[y * tm.W + x];
+  const segs = [];
+  for (let y = 0; y < tm.H; y++) for (let x = 0; x < tm.W; x++) {
+    const k = tat(x, y); if (k !== 'r' && k !== 'b' && k !== 'R') continue;
+    const fam = k === 'R' ? ['R'] : ['r', 'b'];
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      if (!fam.includes(tat(x + dx, y + dy))) continue;
+      if (dx && dy && (fam.includes(tat(x + dx, y)) || fam.includes(tat(x, y + dy)))) continue;
+      segs.push([TX(x), TY(y), TX(x + dx), TY(y + dy), k === 'R' ? 'R' : (k === 'b' || tat(x + dx, y + dy) === 'b') ? 'b' : 'r']);
+    }
+    if (k !== 'R') for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (!tat(x + dx, y + dy)) segs.push([TX(x), TY(y), TX(x + dx * .7), TY(y + dy * .7), 'r']);
+  }
+  const strokeSegs = (kind, width, style) => { c.beginPath(); for (const [x0, y0, x1, y1, k] of segs) if (kind.includes(k)) { c.moveTo(x0, y0); c.lineTo(x1, y1); } c.lineWidth = width; c.strokeStyle = style; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); };
+  if (segs.length) {
+    strokeSegs('r', 15 * K, 'rgba(50,34,16,.22)');
+    strokeSegs('r', 13 * K, pat(m.urban ? 'x_cobble' : win ? 'x_snow' : 'x_dirt', .55));
+    if (win) strokeSegs('r', 9 * K, 'rgba(120,110,100,.25)');
+    strokeSegs('b', 9 * K, '#3a2614'); strokeSegs('b', 7 * K, '#8a6a40');
+    for (const [x0, y0, x1, y1, k] of segs) if (k === 'b') { const l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l, ny = (x1 - x0) / l; c.strokeStyle = '#5a3e20'; c.lineWidth = K * .7; for (let q = 0; q < l; q += 2.2 * K) { const x = x0 + (x1 - x0) * q / l, y = y0 + (y1 - y0) * q / l; c.beginPath(); c.moveTo(x - nx * 3.5 * K, y - ny * 3.5 * K); c.lineTo(x + nx * 3.5 * K, y + ny * 3.5 * K); c.stroke(); } }
+    strokeSegs('R', 6 * K, 'rgba(90,84,76,.9)');
+    for (const [x0, y0, x1, y1, k] of segs) if (k === 'R') { const l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l, ny = (x1 - x0) / l; c.strokeStyle = '#4a3420'; c.lineWidth = K; for (let q = 0; q < l; q += 3 * K) { const x = x0 + (x1 - x0) * q / l, y = y0 + (y1 - y0) * q / l; c.beginPath(); c.moveTo(x - nx * 3 * K, y - ny * 3 * K); c.lineTo(x + nx * 3 * K, y + ny * 3 * K); c.stroke(); } }
+    c.lineWidth = K * .6; c.strokeStyle = '#2a2622'; for (const o of [-1.6, 1.6]) { c.beginPath(); for (const [x0, y0, x1, y1, k] of segs) if (k === 'R') { const l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l * o * K, ny = (x1 - x0) / l * o * K; c.moveTo(x0 + nx, y0 + ny); c.lineTo(x1 + nx, y1 + ny); } c.stroke(); }
+  }
+  // ---- hex grid: thin, translucent ----
+  c.beginPath();
+  for (let i = 0; i < N; i++) { const x = hxX(i) * K, y = hxY(i) * K, w = HV.W / 2 * K, hh = HV.H / 2 * K, q = HV.H / 4 * K; c.moveTo(x, y - hh); c.lineTo(x + w, y - q); c.lineTo(x + w, y + q); c.lineTo(x, y + hh); c.lineTo(x - w, y + q); c.lineTo(x - w, y - q); c.closePath(); }
+  c.lineWidth = .8 * K; c.strokeStyle = win ? 'rgba(60,80,100,.28)' : 'rgba(20,30,10,.3)'; c.stroke();
+  c.lineWidth = .4 * K; c.strokeStyle = 'rgba(255,255,220,.12)'; c.stroke();
+  // ---- sky and horizon ----
+  {
+    const g = c.createLinearGradient(0, 0, 0, HZ * K), sky = m.urban && era >= 1900 ? ['#6e6a66', '#c9b08a'] : win ? ['#7f93a8', '#e3e9ee'] : ['#4f86c6', '#d6e6e4'];
+    g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]); c.fillStyle = g; c.fillRect(0, 0, SW * K, HZ * K);
+    for (let q = 0; q < 14; q++) { const x = pxH(q, 1, seed) * SW * K, y = (4 + pxH(q, 2, seed) * (HZ - 22)) * K, r = (8 + pxH(q, 3, seed) * 14) * K; const cg = c.createRadialGradient(x, y, 0, x, y, r); const col = m.urban && era >= 1900 ? '70,66,64' : '255,255,250'; cg.addColorStop(0, `rgba(${col},.75)`); cg.addColorStop(1, `rgba(${col},0)`); c.fillStyle = cg; c.beginPath(); c.ellipse(x, y, r * 1.8, r * .55, 0, 0, 7); c.fill(); }
+    const ridge = (base, amp, fq, s2, col) => { c.beginPath(); c.moveTo(0, HZ * K); for (let x = 0; x <= SW; x += 2) c.lineTo(x * K, (base - vnoise(x / fq, 0, seed + s2) * amp) * K); c.lineTo(SW * K, HZ * K); c.closePath(); c.fillStyle = col; c.fill(); };
+    if (m.urban) {
+      for (let x = 0; x < SW; x += 7) { const hgt = 8 + pxH(x, 0, seed + 8) * 12, w = 6 + pxH(x, 1, seed) * 3; c.fillStyle = `rgb(${88 + pxH(x, 2, seed) * 20 | 0},${82 + pxH(x, 2, seed) * 18 | 0},${78})`; c.fillRect(x * K, (HZ - hgt) * K, w * K, (hgt + 1) * K); if (pxH(x, 3, seed) < .15) { c.beginPath(); c.moveTo((x + w / 2) * K, (HZ - hgt - 10) * K); c.lineTo((x + w / 2 + 2) * K, (HZ - hgt) * K); c.lineTo((x + w / 2 - 2) * K, (HZ - hgt) * K); c.fill(); } c.fillStyle = 'rgba(230,200,120,.5)'; for (let wy = HZ - hgt + 2; wy < HZ - 1; wy += 3) for (let wx = x + 1; wx < x + w - 1; wx += 2) if (pxH(wx, wy, 5) < .25) c.fillRect(wx * K, wy * K, K * .8, K); }
+    } else {
+      ridge(HZ - 6, 14, 40, 3, win ? '#9fb0c2' : '#8aa3b0');
+      ridge(HZ - 1, 8, 22, 4, win ? '#cfd9e2' : '#5f7f4c');
+      for (let x = 0; x < SW; x += 1.6) { const h = 2 + pxH(x * 10 | 0, 0, seed) * 4; c.fillStyle = win ? '#61737a' : '#3b5a2c'; c.beginPath(); c.moveTo(x * K, (HZ - h) * K); c.lineTo((x + 1.2) * K, (HZ + .5) * K); c.lineTo((x - 1.2) * K, (HZ + .5) * K); c.fill(); }
+    }
+    const fade = c.createLinearGradient(0, HZ * K, 0, (HZ + 10) * K); fade.addColorStop(0, 'rgba(255,255,255,.18)'); fade.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = fade; c.fillRect(0, HZ * K, SW * K, 10 * K);
+  }
+  // ---- upright scenery, back to front ----
+  const props = [], put = (n, x, y, w) => { const im = PART.img[n]; if (im) props.push({ im, x, y, w }); };
+  const tree = (i, q) => { const r = pxH(i, q, seed); return win ? (r < .6 ? 'tw_pine' : 'tw_oak') : (r < .4 ? 't_pine' : r < .75 ? 't_oak' : r < .9 ? 't_birch' : 't_willow'); };
+  for (let i = 0; i < N; i++) {
+    const k = m.g[i], x = hxX(i), y = hxY(i), h = q => pxH(i, q, seed);
+    if (k === 'F') { for (let q = 0; q < 6; q++) put(tree(i, q), x + ((q % 3) - 1) * 9 + (h(q + 20) - .5) * 6 + (q > 2 ? 4 : 0), y - 6 + (q > 2 ? 9 : 0) + (h(q + 30) - .5) * 5, 21 + h(q + 40) * 8); if (h(5) < .5) put(win ? 'tw_shrub' : 't_shrub', x + (h(6) - .5) * 18, y + 11, 9); }
+    else if (k === 'h') {
+      if (m.urban) put(era >= 1880 ? (h(1) < .85 ? 'b_tenement' : 'b_townhouse') : (h(1) < .7 ? 'b_townhouse' : 'b_manor'), x, y + 9, 30);
+      else if (win) put('bw_khata', x, y + 8, 28);
+      else { const r = h(1); put(r < .08 ? 'b_church' : r < .16 ? 'b_manor' : r < .2 ? 'b_windmill' : region === 'UA' ? (r < .75 ? 'b_khata' : 'b_cottage') : (r < .5 ? 'b_cottage' : 'b_khata'), x, y + 8, r < .2 ? 30 : 27); if (h(2) < .3) put('p_fence', x + 12, y + 10, 10); }
+    }
+    else if (k === 'u') put(m.urban || era >= 1900 ? 'b_tenement_ruin' : 'b_ruin', x, y + 9, 29);
+    else if (k === 'o') { if (era >= 1900) put(h(1) < .8 ? 'f_trench' : 'f_mgnest', x, y + 8, 26); else put(h(1) < .6 ? 'f_rampart' : 'f_stakes', x, y + 8, 26); }
+    else if (k === 's' && !win) { put('p_reeds', x + (h(1) - .5) * 14, y + 2, 11); put('p_reeds', x + (h(3) - .5) * 16, y + 10, 10); if (h(2) < .4) put(h(4) < .5 ? 't_willow' : 't_shrub', x + (h(5) - .5) * 12, y + 6, h(4) < .5 ? 18 : 10); }
+    else if (k === 'f' && h(7) < .12) put(win ? 'pw_haystack' : 'p_haystack', x + (h(8) - .5) * 12, y + 6, 11);
+    else if (k === 'g' || k === 'H') {
+      const r = h(10), px = x + (h(11) - .5) * 16, py = y + (h(12) - .5) * 10 + 4;
+      if (r < .05) put(win ? 'pw_boulders' : 'p_boulders', px, py, 11);
+      else if (r < .09 && !m.urban) put(tree(i, 13), px, py, 22);
+      else if (r < .15 && !m.urban) put(win ? 'tw_shrub' : 't_shrub', px, py, 9);
+      else if (r < .18 && !m.urban) put(h(14) < .5 ? 'p_stump' : 'p_log', px, py, 9);
+      else if (r < .19 && !m.urban) put('t_dead', px, py, 18);
+      else if (r < .2 && era >= 1900) put(h(15) < .5 ? 'f_hedgehogs' : 'f_wreck', px, py, 14);
+    }
+  }
+  props.sort((a, b) => a.y - b.y);
+  for (const p of props) {
+    const w = p.w * K, hgt = w * p.im.height / p.im.width, x = p.x * K - w / 2, y = p.y * K - hgt;
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(p.x * K + w * .08, p.y * K - hgt * .04, w * .44, w * .13, 0, 0, 7); c.fill();
+    c.drawImage(p.im, x, y, w, hgt);
+  }
+  return cv;
+}
+
+// ================= Painted units (img/u/): sprite per unit key, procedural animation =================
+const PU_ALIAS = { koz_nadw: 'kozak_pie', reg_koz: 'kozak_pie', czeka: 'czerw', niem_km18: 'maxim', km: 'maxim', ua_km: 'maxim', hetm_km: 'maxim',
+  czerw_km: 'maxim', nkvd_km: 'maxim', de_mg: 'mg42', upa_km: 'upa', art18: 'art20', niem_art18: 'art20', hetm_poc: 'pociag' };
+const PU_NO = new Set(['samolot', 'de_mortar', 'ua_art', 'hetm_art', 'sow_art']);   // no period-correct painting yet: keep the pixel sprite
+const PU = { img: {}, want: new Set() };
+function puName(u, era) {
+  const k = u.k; if (PU_NO.has(k)) return null;
+  if (k === 'cmd') return puHero(u.side, era);
+  if (u.d.cls === 'art') return era < 1700 ? 'art17' : era < 1800 ? 'art18c' : era < 1900 ? 'art19' : PU_ALIAS[k] || null;
+  return PU_ALIAS[k] || k;
+}
+// the commander painting for a side: by campaign and era
+function puHero(side, era) {
+  const cid = typeof CUR !== 'undefined' && CUR ? CUR.id : '';
+  if (side === 'P') {
+    if (era < 1700) return cid === '1648' || cid === '1659' || /Saha|Sagaj|Сагай/.test(JSON.stringify(B.spec.P || '')) && cid === '1621' ? 'cmd_koz' : 'cmd_pl17';
+    if (era < 1780) return 'cmd_koz';
+    if (era < 1840) return 'gen1831';
+    if (era < 1900) return 'jazda63';
+    if (cid === '1943upa') return 'upa';
+    if (/ua|unr/.test(cid)) return 'koz_konni';
+    return 'cmd_ofic20';
+  }
+  if (era < 1700) return cid === '1648' ? 'cmd_pl17' : cid === '1659' ? 'cmd_mos' : 'cmd_tur';
+  if (era < 1840) return 'cmd_ros';
+  if (era < 1860) return 'cmd_de19';
+  if (era < 1900) return 'cmd_ros';
+  if (era < 1940) return /ua|unr/.test(cid) ? 'cmd_red' : 'cmd_de19';
+  return 'cmd_de44';
+}
+function puImg(n) {
+  if (!n) return null;
+  const im = PU.img[n]; if (im) return im.complete && im.naturalWidth ? im : null;
+  const m = new Image(); m.src = `img/u/${n}.png`; PU.img[n] = m; return null;
+}
+function puPreload(units, era) { for (const u of units) puImg(puName(u, era)); puImg(puHero('P', era)); puImg(puHero('E', era)); }
+const PU_LEFT = new Set(['cmd_tur', 'cmd_mos', 'cmd_ros', 'cmd_de19', 'cmd_red', 'cmd_de44']);   // painted facing left
+function puSize(u, im) {
+  const cls = u.d.cls, ar = im.width / im.height;
+  if (cls === 'tank' || cls === 'train' || u.k === 'panc_auto' || u.k === 'taczanka') { const w = 40; return [w, w / ar]; }
+  if (ar > 1.45) { const w = 38; return [w, w / ar]; }
+  const h = ar > .9 ? 32 : 29; return [h * ar, h];
+}
+// returns false when no painting is ready, so the caller falls back to pixel art
+function drawUnitHD(c, u, s, now, era) {
+  const im = puImg(puName(u, era)); if (!im) return false;
+  const [w, h] = puSize(u, im), cls = u.d.cls, mount = im.width / im.height > .9 && im.width / im.height < 1.45;
+  const veh = cls === 'tank' || cls === 'train' || u.k === 'panc_auto';
+  const moving = s.fr === 1 || s.fr === 2, t = now / 1000 + u.seed;
+  let bob = 0, rot = 0, sx = 1, sy = 1;
+  if (moving) {
+    if (veh) { bob = Math.sin(t * 40) * .3; }
+    else if (mount) { const ph = t * 13; bob = -Math.abs(Math.sin(ph)) * 2.2; rot = Math.sin(ph) * .07; }
+    else { const ph = t * 11; bob = -Math.abs(Math.sin(ph)) * 1.6; rot = Math.sin(ph) * .045; }
+    if (!veh || Math.random() < .5) if (Math.random() < .25) BV.fx.push({ k: 'dust', x: s.x - s.face * (mount || veh ? 10 : 5), y: s.y + 6, t: 0, d: 420, vx: -s.face * .01, vy: -.012 });
+  } else if (!veh && !u.rout) { sy = 1 + Math.sin(t * 2.2) * .012; }
+  if (s.fr === 3 && cls !== 'tank') rot -= .04;          // recoil / swing
+  if (s.lunge) rot += s.lunge * .018;
+  if (u.rout) rot += Math.sin(t * 9) * .04;
+  const x = s.x + s.lunge * s.face, y = s.y + 9 + bob + (u.k === 'samolot' ? -10 : 0);
+  // ground shadow
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x, s.y + 9, w * .42, 2.6, 0, 0, 7); c.fill();
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.globalAlpha = s.alpha * (u.rout ? .85 : 1);
+  c.translate(x, y); c.scale((PU_LEFT.has(puName(u, era)) ? -1 : 1) * s.face * sx, sy); c.rotate(rot);
+  if (s.flash > 0) c.filter = 'brightness(2.4) saturate(.4)'; else if (u.rout) c.filter = 'saturate(.5) brightness(.85)';
+  c.drawImage(im, -w / 2, -h, w, h);
+  c.restore();
+  return true;
+}
+function corpseHD(u, s, era) {
+  const im = puImg(puName(u, era)); if (!im) return null;
+  const [w, h] = puSize(u, im); return { x: s.x, y: s.y, im, w, h, face: s.face * (PU_LEFT.has(puName(u, era)) ? -1 : 1), veh: !!u.armMax };
+}
+function drawCorpseHD(c, k) {
+  c.save(); c.imageSmoothingEnabled = true; c.translate(k.x, k.y + 8); c.globalAlpha = .75; c.filter = k.veh ? 'brightness(.35) sepia(.4)' : 'brightness(.55) saturate(.5)';
+  if (k.veh) { c.scale(k.face, 1); c.drawImage(k.im, -k.w / 2, -k.h, k.w, k.h); }
+  else { c.scale(k.face, .55); c.rotate(-Math.PI / 2 * .92); c.drawImage(k.im, -k.w / 2, -k.h * .9, k.w, k.h); }
+  c.restore();
+}
+// Heroes-style commanders in the upper corners of the screen: player left, enemy right
+function drawHeroes(g, W, H, now) {
+  const era = B.spec.era || 1800, sz = Math.round(Math.min(H * .3, W * .2));
+  for (const side of ['P', 'E']) {
+    const n = puHero(side, era), im = puImg(n); if (!im) continue;
+    const cmd = B.units.find(u => u.isCmd && u.side === side), dead = cmd && !alive(cmd);
+    const h = sz, w = h * im.width / im.height, left = side === 'P', top = Math.round(H * .085);
+    const x = left ? 6 : W - 6 - w, flip = left === PU_LEFT.has(n);
+    g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.globalAlpha = dead ? .45 : 1; if (dead) g.filter = 'grayscale(1)';
+    const breathe = Math.sin(now / 700 + (left ? 0 : 2)) * h * .006;
+    g.translate(x + w / 2, top + h); if (flip) g.scale(-1, 1);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(0, -2, w * .38, h * .04, 0, 0, 7); g.fill();
+    g.drawImage(im, -w / 2, -h + breathe, w, h - breathe);
+    g.restore();
+    const nm = cmd ? uname(cmd) : '';
+    if (nm) { const fs = Math.max(10, Math.round(h * .075)); g.font = `bold ${fs}px Georgia,serif`; g.textAlign = left ? 'left' : 'right';
+      g.lineWidth = 3; g.strokeStyle = '#1a0e04'; g.strokeText(nm, left ? 8 : W - 8, top + h + fs + 2); g.fillStyle = dead ? '#a09080' : side === 'P' ? '#f6dc8a' : '#ffb0a0'; g.fillText(nm, left ? 8 : W - 8, top + h + fs + 2); g.textAlign = 'left'; }
+  }
+}
