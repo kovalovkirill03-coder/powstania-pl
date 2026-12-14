@@ -60,8 +60,8 @@ CAMPAIGNS.push({
         'Старе Місто оборонялося з 7 серпня до 2 вересня 1944 року. Після бомбардувань і обстрілів район перетворився на руїни. У ніч на 2 вересня близько 5 тисяч повстанців відступили каналізацією до Середмістя й на Жолібож. Німці вбили тисячі поранених і цивільних, що залишилися.'),
       map: { w: 40, h: 26, seed: 403, urban: true, base: 't', f: [['town', 0, 0, 34, 25, .55, 4, 4], ['river', [[38, 0], [37, 13], [38, 26]], 3], ['trench', [[18, 4], [18, 21]]], ['tile', 18, 8, 't'], ['tile', 18, 16, 't'], ['ruins', 24, 13, 6, .7]] },
       P: [['ak_strz', 15, 6, { men: 40 }], ['ak_strz', 15, 12, { men: 40 }], ['ak_strz', 15, 18, { men: 40 }], ['ak_km', 16, 9], ['ak_km', 16, 15], ['ak_at', 14, 13], ['ak_at', 14, 8], ['ak_szt', 11, 10], ['ak_szt', 11, 16], ['cmd', 9, 13, { name: N('Grupa „Północ”', 'Group "North"', 'Група «Північ»') }]],
-      E: [['de_gren', 30, 6, { ai: 'attack' }], ['de_gren', 30, 13, { ai: 'attack' }], ['de_gren', 30, 20, { ai: 'attack' }], ['de_tank', 32, 12, { ai: 'attack' }], ['de_mortar', 34, 8, { ai: 'attack' }], ['de_mortar', 34, 18, { ai: 'attack' }]],
-      R: [{ t: 120, side: 'E', u: [['de_ss', 33, 4, { ai: 'attack' }], ['de_ss', 33, 22, { ai: 'attack' }]] }],
+      E: [['de_gren', 30, 6, { ai: 'attack', men: 70 }], ['de_gren', 30, 13, { ai: 'attack', men: 70 }], ['de_gren', 30, 20, { ai: 'attack', men: 70 }], ['de_ss', 32, 9, { ai: 'attack' }], ['de_ss', 32, 17, { ai: 'attack' }], ['de_tank', 32, 12, { ai: 'attack' }], ['de_mortar', 34, 8, { ai: 'attack' }], ['de_mortar', 34, 18, { ai: 'attack' }]],
+      R: [{ t: 90, side: 'E', u: [['de_ss', 33, 4, { ai: 'attack' }], ['de_ss', 33, 22, { ai: 'attack' }], ['de_gren', 33, 13, { ai: 'attack', men: 70 }], ['de_tank', 33, 11, { ai: 'attack' }], ['de_gren', 33, 16, { ai: 'attack', men: 70 }]] }, { t: 180, side: 'E', u: [['de_ss', 33, 9, { ai: 'attack' }], ['de_gren', 33, 17, { ai: 'attack', men: 70 }], ['de_ss', 33, 21, { ai: 'attack' }], ['de_tank', 32, 14, { ai: 'attack' }]] }],
       obj: { type: 'hold', x: 13, y: 13, r: 6, time: 300 },
     },
     {

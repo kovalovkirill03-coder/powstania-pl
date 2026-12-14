@@ -150,7 +150,8 @@ function endRound() {
   }
   if (o.type === 'hold' && B.zone) {
     const pin = B.units.some(u => alive(u) && !u.rout && u.side === 'P' && inZone(u)), ein = B.units.some(u => alive(u) && !u.rout && u.side === 'E' && inZone(u));
-    if (!pin && ein) B.lostT++; else B.lostT = 0;
+    if (pin) B.held = true;   // a zone that starts in enemy hands must be taken first; the clock of losing it starts once it was ours
+    if (!pin && ein) { if (B.held) B.lostT++; } else B.lostT = 0;
   }
   checkEnd(true);
 }
@@ -465,8 +466,8 @@ function checkEnd(roundEnd) {
   if (o.type === 'rout') { if (allE) return win(); }
   else if (o.type === 'guns') { const g = E.filter(u => u.d.cls === 'art'); const pendArt = B.reinf.some(r => !r.done && r.side === 'E' && r.u.some(s => U[s[0]].cls === 'art')); if ((!g.length && !pendArt) || allE) return win(); }
   else if (o.type === 'capture') { if (B.hold >= Math.max(2, Math.round((o.hold || 30) / 15)) || allE) return win(); }
-  else if (o.type === 'hold') { if (B.lostT >= 3) return lose(); if ((roundEnd && B.round >= roundsFor(o.time)) || allE) return win(); }
-  else if (o.type === 'escape') { if (allE && roundEnd) { /* keep marching */ } }
+  else if (o.type === 'hold') { if (B.lostT >= 3) return lose(); if (allE) return win(); if (roundEnd && B.round >= roundsFor(o.time)) return B.held ? win() : lose(); }
+  else if (o.type === 'escape') { if (allE) return win(); }   // nobody left to stop the column: the way out is open
 }
 function end(win) {
   B.over = { win, round: B.round };

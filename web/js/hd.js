@@ -157,15 +157,15 @@ function paintTerrainHD() {
 
 // ================= Painted units (img/u/): sprite per unit key, procedural animation =================
 const PU_ALIAS = { koz_nadw: 'kozak_pie', reg_koz: 'kozak_pie', czeka: 'czerw', niem_km18: 'maxim', km: 'maxim', ua_km: 'maxim', hetm_km: 'maxim',
-  czerw_km: 'maxim', nkvd_km: 'maxim', de_mg: 'mg42', upa_km: 'upa', art18: 'art20', niem_art18: 'art20', hetm_poc: 'pociag' };
-const PU_NO = new Set(['samolot', 'de_mortar', 'ua_art', 'hetm_art', 'sow_art']);   // no period-correct painting yet: keep the pixel sprite
+  czerw_km: 'maxim', nkvd_km: 'maxim', de_mg: 'mg42', upa_km: 'upa', art18: 'art20', niem_art18: 'art20', hetm_poc: 'pociag', hetm_art: 'ua_art' };
+const PU_NO = new Set();   // keys with no period-correct painting (pixel sprite fallback)
 const PU = { img: {}, done: false };
-const PU_ALL = ['ak_at','ak_km','ak_strz','ak_szt','art17','art18c','art19','art20','bialy_kaw','bialy','cmd_de19','cmd_de44','cmd_koz','cmd_mos','cmd_ofic20','cmd_pl17','cmd_red','cmd_ros','cmd_tur','czern','czerw_kaw','czerw','de_gren','de_pol','de_ss','de_tank','dragon','gen1831','hajdamak','hetm_ofic','husaria','janczar','jazda63','konfed','kosy','kozak_jaz','kozak_pie','koz_konni','krakusi','maxim','mg42','mieszczanie','milicja','mos_jaz','niem18','nkvd','ofic1794','panc_auto','pancerni','pantera','piech_nm','pociag','pol_pie19','pol_pie20','pol_pie','pow18','pow_sl','powst63','pow_ua','prus_hus','prus_pie19','prus_pie','ros_drag','ros_gwar','ros_kozak','ros_pie19','ros_pie63','ros_pie','ros_strz','serdiuk','sicz','sipah','sow_panc','strzelcy','strzelec_mos','taczanka','tatar','ulani','unr_pie','upa_at','upa','zuawi'];
+const PU_ALL = ['de_mortar', 'sow_art', 'ua_art', 'samolot', 'ak_at','ak_km','ak_strz','ak_szt','art17','art18c','art19','art20','bialy_kaw','bialy','cmd_de19','cmd_de44','cmd_koz','cmd_mos','cmd_ofic20','cmd_pl17','cmd_red','cmd_ros','cmd_tur','czern','czerw_kaw','czerw','de_gren','de_pol','de_ss','de_tank','dragon','gen1831','hajdamak','hetm_ofic','husaria','janczar','jazda63','konfed','kosy','kozak_jaz','kozak_pie','koz_konni','krakusi','maxim','mg42','mieszczanie','milicja','mos_jaz','niem18','nkvd','ofic1794','panc_auto','pancerni','pantera','piech_nm','pociag','pol_pie19','pol_pie20','pol_pie','pow18','pow_sl','powst63','pow_ua','prus_hus','prus_pie19','prus_pie','ros_drag','ros_gwar','ros_kozak','ros_pie19','ros_pie63','ros_pie','ros_strz','serdiuk','sicz','sipah','sow_panc','strzelcy','strzelec_mos','taczanka','tatar','ulani','unr_pie','upa_at','upa','zuawi'];
 PU.p = Promise.all(PU_ALL.map(n => new Promise(res => { const m = new Image(); m.onload = m.onerror = () => res(); m.src = `img/u/${n}.png`; PU.img[n] = m; }))).then(() => { PU.done = true; });
 function puName(u, era) {
   const k = u.k; if (PU_NO.has(k)) return null;
   if (k === 'cmd') return puHero(u.side, era, u.name);
-  if (u.d.cls === 'art') return era < 1700 ? 'art17' : era < 1800 ? 'art18c' : era < 1900 ? 'art19' : PU_ALIAS[k] || null;
+  if (u.d.cls === 'art' && era < 1900) return era < 1700 ? 'art17' : era < 1800 ? 'art18c' : 'art19';
   return PU_ALIAS[k] || k;
 }
 // the commander painting for a side: by campaign and era
@@ -223,7 +223,8 @@ function drawUnitHD(c, u, s, now, era) {
   c.globalAlpha = s.alpha * (u.rout ? .85 : 1);
   c.translate(x, y); c.scale((PU_LEFT.has(puName(u, era)) ? -1 : 1) * s.face * sx, sy); c.rotate(rot);
   if (s.flash > 0) c.filter = 'brightness(2.4) saturate(.4)'; else if (u.rout) c.filter = 'saturate(.5) brightness(.85)';
-  c.drawImage(im, -w / 2, -h, w, h);
+  const ol = puOutline(puName(u, era), im, u.side), k = w / im.width;
+  c.drawImage(ol, -w / 2 - PU_PAD * k, -h - PU_PAD * k, ol.width * k, ol.height * k);
   c.restore();
   return true;
 }
@@ -269,4 +270,15 @@ function puPortrait(k, d, era, side, name) {
   g.fillStyle = '#3a2208'; g.fillRect(0, 0, 96, 3); g.fillRect(0, 93, 96, 3); g.fillRect(0, 0, 3, 96); g.fillRect(93, 0, 3, 96);
   g.fillStyle = '#d8b050'; g.fillRect(3, 3, 90, 2); g.fillRect(3, 91, 90, 2); g.fillRect(3, 3, 2, 90); g.fillRect(91, 3, 2, 90);
   return cv.toDataURL();
+}
+
+// side-coloured outline so the figures stand out against busy terrain (cities, forests)
+const PU_PAD = 7, PU_OL = new Map();
+function puOutline(n, im, side) {
+  const key = n + '|' + side; let cv = PU_OL.get(key); if (cv) return cv;
+  cv = hdCanvas(im.width + PU_PAD * 2, im.height + PU_PAD * 2); const g = cv.getContext('2d');
+  for (let a = 0; a < 16; a++) { const r = a % 2 ? 3.5 : 4; g.drawImage(im, PU_PAD + Math.cos(a * Math.PI / 8) * r, PU_PAD + Math.sin(a * Math.PI / 8) * r); }
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = side === 'P' ? 'rgba(140,190,255,.9)' : 'rgba(255,110,90,.9)'; g.fillRect(0, 0, cv.width, cv.height);
+  g.globalCompositeOperation = 'source-over'; g.filter = 'brightness(1.08) contrast(1.08)'; g.drawImage(im, PU_PAD, PU_PAD); g.filter = 'none';
+  PU_OL.set(key, cv); return cv;
 }
