@@ -1,5 +1,5 @@
 // ================= Hex battle view: pixel-art rendering, animation playback, input, HUD =================
-const HV = { W: 28, RS: 24, H: 32, M: 14, TOP: 14 };   // hex pixel size, row step, margins
+const HV = { W: 28, RS: 24, H: 32, M: 14, TOP: 46 };   // hex pixel size, row step, margins
 const BV = { cv: null, ctx: null, sc: null, sctx: null, terr: null, own: null, SW: 0, SH: 0, s: 2, ox: 0, oy: 0, raf: 0, last: 0, ptrs: new Map(), pinch: null, onEnd: null,
   ds: new Map(), evq: [], anim: null, fx: [], corpses: [], hover: -1, pend: null, R: null, Rkey: '', spd: 1, aiT: 0, endT: 0, ended: false, qKey: '', banner: null, userCam: false };
 
@@ -55,10 +55,34 @@ function paintTerrain() {
   const base = k => (k === 'r' || k === 'R') ? 'g' : k === 'h' ? (m.urban ? 't' : 'g') : k;
   const set = (x, y, col) => { const [r, g, b] = pxHex(col), o = (y * SW + x) * 4; d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255; };
   const terAt = (x, y) => { if (x < 0 || y < 0 || x >= SW || y >= SH) return null; const i = own[y * SW + x]; return i < 0 ? null : m.g[i]; };
+  const HZ = HV.M + HV.TOP - 8, mix = (a, b, t) => { const A = pxHex(a), Bc = pxHex(b); return '#' + A.map((v, q) => Math.round(v + (Bc[q] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const SKY = m.urban ? ['#7c7a76', '#d8c4a0', '#8a8480', '#5a5450', '#4a4440'] : win ? ['#8496a8', '#dde4ea', '#8c9fb4', '#cdd8e2', '#5e7078'] : ['#5f8fc4', '#cfe0dc', '#7c98a4', '#5a7a4c', '#3c5a2e'];
+  const shade = (col, f) => { const [r, g, b] = pxHex(col); return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v * f))).toString(16).padStart(2, '0')).join(''); };
+  const nearest = (x, y) => { for (let r = 1; r < 60; r += 2) for (const [dx, dy] of [[0, r], [0, -r], [r, 0], [-r, 0], [r, r], [-r, r], [r, -r], [-r, -r]]) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < SW && yy < SH && own[yy * SW + xx] >= 0) return own[yy * SW + xx]; } return -1; };
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
-    const i = own[y * SW + x];
-    if (i < 0) { const n = pxH(x, y, 3); set(x, y, n < .5 ? '#1c1810' : n < .85 ? '#221d14' : '#2a2418'); continue; }
-    const k = base(m.g[i]), pal = PAL[k] || PAL.g, n = vnoise(x / 7, y / 7, seed) * .75 + pxH(x, y, seed) * .35;
+    // sky, distant hills and a tree line above the field
+    if (y < HZ) {
+      let col = mix(SKY[0], SKY[1], Math.pow(y / HZ, 1.4));
+      const cl = vnoise(x / 26, y / 7, seed + 61) * .7 + vnoise(x / 9, y / 4, seed + 62) * .3; if (y < HZ - 16 && cl > .6) col = mix(col, win ? '#f4f6f8' : '#f6f4ec', Math.min(1, (cl - .6) * 4));
+      const far = HZ - 20 + vnoise(x / 46, 0, seed + 3) * 14, near = HZ - 9 + vnoise(x / 23, 1, seed + 4) * 8;
+      if (y > far) col = mix(SKY[2], SKY[1], .25 * (1 - (y - far) / 20));
+      if (m.urban) {   // city skyline: blocks of houses, now and then a church spire, smoke over modern battles
+        const bx = x >> 3, top = HZ - 7 - Math.floor(pxH(bx, 0, seed + 8) * 11), spire = pxH(bx, 1, seed + 8) < .12, sx = bx * 8 + 4;
+        if (y >= top) col = (y - top) % 4 === 2 && (x & 3) === 1 && pxH(x, y, 9) < .5 ? '#c8a860' : shade(SKY[3], .85 + pxH(bx, 2, seed) * .3);
+        if (spire && y >= top - 9 && y < top && Math.abs(x - sx) <= (y - top + 9) / 4) col = SKY[4];
+        if ((B.spec.era || 1800) >= 1900 && y < top && vnoise(x / 7, y / 5 - x / 40, seed + 70) > .62) col = mix(col, '#4a4644', .55);
+      } else {
+        if (y > near) col = shade(SKY[3], .9 + vnoise(x / 6, y / 3, seed + 5) * .2);
+        if (y > HZ - 4 && pxH(x >> 1, (y - HZ) >> 1, seed + 6) < .55) col = SKY[4];
+      }
+      set(x, y, col); continue;
+    }
+    let i = own[y * SW + x];
+    const jx = x + Math.round((vnoise(x / 8, y / 8, seed + 21) - .5) * 12), jy = y + Math.round((vnoise(x / 8, y / 8, seed + 37) - .5) * 12);
+    const j = jx >= 0 && jy >= 0 && jx < SW && jy < SH ? own[jy * SW + jx] : -1, rim = i < 0;
+    if (j >= 0 && m.g[j] !== 'w' && m.g[j] !== 'b' && (i < 0 || (m.g[i] !== 'w' && m.g[i] !== 'b'))) i = j;
+    if (i < 0) i = nearest(x, y); if (i < 0) { set(x, y, '#2a2418'); continue; }
+    const k = base(m.g[i]), pal = PAL[k] || PAL.g, n = vnoise(x / 9, y / 6, seed) * .7 + vnoise(x / 3, y / 2, seed + 7) * .22 + pxH(x, y, seed) * .12;
     let col = pal[Math.min(pal.length - 1, Math.floor(n * pal.length * .92))];
     if (k === 'f') col = pal[((x + (y >> 1) * 3) >> 1) % 3 === 0 ? 0 : (y & 3) === 0 ? 2 : 1];
     if (k === 't') col = ((x >> 2) + (y >> 1) * 0 + ((y >> 2) & 1) * 2) % 4 === 0 || (y & 3) === 0 ? pxSh(pal[1], -.18) : pal[(pxH(x >> 2, y >> 2, 1) * 3) | 0];
@@ -69,12 +93,16 @@ function paintTerrain() {
     if (k === 'H') { const dn = terAt(x, y + 2), up = terAt(x, y - 2); if (dn && dn !== 'H') col = win ? '#c8d0d6' : '#4e7a2c'; else if (up && up !== 'H') col = win ? '#ffffff' : '#9cc066'; }
     // shoreline
     if (k !== 'w' && k !== 'b') { for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = terAt(x + dx, y + dy); if (t === 'w') { col = win ? '#e8eef0' : '#c8b070'; break; } } }
-    set(x, y, col);
+    if ((k === 'g' || k === 'H') && !win) { const tf = pxH(x, y, seed + 13); if (tf < .05) col = shade(col, .78); else if (pxH(x, y + 1, seed + 13) < .05) col = shade(col, 1.18); }
+    let f = .84 + vnoise(x / 52, y / 40, seed + 50) * .28;            // broad patches of light and shade
+    f *= 1 - .22 * Math.max(0, 1 - Math.min(x, SW - 1 - x, SH - 1 - y) / 30);   // soft vignette at the edges
+    if (rim) f *= .9;
+    set(x, y, shade(col, f));
   }
   // hex grid (soft)
   for (let y = 1; y < SH - 1; y++) for (let x = 1; x < SW - 1; x++) {
     const i = own[y * SW + x]; if (i < 0) continue;
-    if (own[y * SW + x + 1] !== i || own[(y + 1) * SW + x] !== i) { const o = (y * SW + x) * 4; d[o] *= .8; d[o + 1] *= .8; d[o + 2] *= .8; }
+    if ((own[y * SW + x + 1] !== i || own[(y + 1) * SW + x] !== i) ) { const o = (y * SW + x) * 4, g = ((x + y) & 1) ? .8 : .88; d[o] *= g; d[o + 1] *= g; d[o + 2] *= g; }
   }
   c.putImageData(id, 0, 0);
   const p = pxPen(c);
@@ -126,13 +154,23 @@ function paintTerrain() {
     else if (k === 'u') props.push({ x: x - 1, y: y + 2, s: pxRuin((h(1) * 4) | 0, win) });
     else if (k === 'o') { for (let q = 0; q < 6; q++) props.push({ x: x - 10 + q * 4, y: y - 2 + (q & 1), s: modern ? pxBags(win) : pxStake(win) }); }
     else if (k === 's' && !win) { for (let q = 0; q < 4; q++) props.push({ x: x + (h(q) - .5) * 20, y: y + (h(q + 9) - .5) * 14, s: pxReed() }); }
-    else if ((k === 'g' || k === 'H') && h(7) < .08) props.push({ x: x + (h(8) - .5) * 14, y: y + (h(9) - .5) * 10, s: pxRock(win) });
+    else if ((k === 'g' || k === 'H') && h(7) < .07) props.push({ x: x + (h(8) - .5) * 14, y: y + (h(9) - .5) * 10, s: h(12) < .5 ? pxBoulder(win, (h(13) * 3) | 0) : pxRock(win) });
     else if (k === 'g' && !m.urban && h(10) < .05) props.push({ x: x + (h(11) - .5) * 12, y: y - 4, s: pxTree('oak', win, i) });
+    else if (k === 'g' && !m.urban && h(10) < .13) props.push({ x: x + (h(11) - .5) * 16, y: y + (h(14) - .5) * 10, s: pxBush(win, (h(15) * 3) | 0) });
+    else if ((k === 'g' || k === 'f') && h(10) < .17) props.push({ x: x + (h(11) - .5) * 16, y: y + (h(14) - .5) * 10, s: h(16) < .5 ? pxStump(win) : pxLog(win) });
+    if (k === 'F' && h(17) < .5) props.push({ x: x + (h(18) - .5) * 18, y: y + 9, s: pxBush(win, 2) });
   }
   props.sort((a, b) => a.y - b.y);
   for (const q of props) c.drawImage(q.s, Math.round(q.x - q.s.width / 2), Math.round(q.y - q.s.height + 2));
   return cv;
 }
+
+// ---------- extra scenery sprites ----------
+function pxBush(win, v) { return pxCached(`bu|${win}|${v}`, 10, 7, p => { const c = win ? ['#9aa8a0', '#c8d2cc', '#eef2f0'] : [['#2e4c1e', '#41672a', '#5a8638'], ['#34521e', '#4a7028', '#6a9038'], ['#3a4a1e', '#556a2a', '#7a8a3a']][v];
+  p.R(1, 3, 8, 4, c[0]); p.R(2, 1, 6, 3, c[1]); p.R(3, 0, 3, 2, c[1]); p.P(3, 1, c[2]); p.P(5, 2, c[2]); p.P(2, 3, c[2]); if (!win && v === 1) { p.P(6, 3, '#c83a3a'); p.P(3, 4, '#c83a3a'); } }); }
+function pxStump(win) { return pxCached(`st|${win}`, 7, 6, p => { p.R(1, 2, 5, 4, '#5a3e22'); p.R(1, 1, 5, 1, win ? '#f2f4f6' : '#a88a5a'); p.P(3, 1, '#7a5a34'); p.P(0, 5, '#4a3018'); p.P(6, 5, '#4a3018'); p.R(2, 3, 1, 3, '#4a3018'); }); }
+function pxLog(win) { return pxCached(`lg|${win}`, 12, 4, p => { p.R(0, 1, 11, 3, '#5e4226'); p.R(0, 1, 11, 1, '#7a5a34'); p.R(10, 1, 2, 3, '#a88a5a'); p.P(10, 2, '#7a5a34'); if (win) p.R(1, 0, 8, 1, '#f2f4f6'); }); }
+function pxBoulder(win, v) { return pxCached(`bo|${win}|${v}`, 10, 7, p => { const w = [9, 8, 10][v]; p.R(0, 3, w, 4, '#6a6862'); p.R(1, 1, w - 2, 3, '#86847c'); p.R(2, 0, w - 5, 2, '#a2a098'); p.P(3, 1, '#bdbbb2'); p.R(1, 6, w - 1, 1, '#4e4c48'); if (win) p.R(2, 0, w - 4, 1, '#ffffff'); if (!win) p.P(w - 2, 4, '#5a7a3a'); }); }
 
 // ---------- unit display state ----------
 function dsOf(u) {
