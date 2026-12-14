@@ -125,6 +125,7 @@ const I18N = {
   tr_lava_d: { pl: 'Luźny szyk: uderza i odskakuje na pozycję wyjściową, odpowiedź wroga słabsza.', en: 'Loose crescent: strikes and wheels back to where it started; enemy retaliation is weaker.', uk: 'Розсипний стрій: б’є й відскакує на вихідну позицію, відповідь ворога слабша.' },
   noSight: { pl: 'brak widoczności (las, zabudowa)', en: 'no line of sight (woods, buildings)', uk: 'немає видимості (ліс, забудова)' },
   hitChance: { pl: 'szansa trafienia', en: 'hit chance', uk: 'шанс влучання' },
+  autoLoss: { pl: 'Autobitwa prowadziła większość ruchów — zwycięstwo wymaga dowódcy. Rozegraj bitwę sam.', en: 'Auto-battle made most of the moves — victory needs a commander. Fight the battle yourself.', uk: 'Автобій зробив більшість ходів — перемога потребує командира. Проведи бій сам.' },
   miss: { pl: 'PUDŁO', en: 'MISS', uk: 'ПРОМАХ' },
   outOfRange: { pl: 'poza zasięgiem', en: 'out of range', uk: 'поза досяжністю' },
   engaged: { pl: 'wróg obok — nie można strzelać', en: 'enemy adjacent — cannot fire', uk: 'ворог поруч — стріляти не можна' },

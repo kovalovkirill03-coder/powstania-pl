@@ -168,7 +168,7 @@ function nextUnit() {
     return;
   }
 }
-function endTurn() { checkEnd(false); if (!B.over) nextUnit(); }
+function endTurn() { if (B.cur && B.cur.side === 'P' && !B.cur.rout) { B.pTurns = (B.pTurns || 0) + 1; if (B.auto) B.autoTurns = (B.autoTurns || 0) + 1; } checkEnd(false); if (!B.over) nextUnit(); }
 function playerControls(u) { return u && u.side === 'P' && !B.auto && !u.rout; }
 
 // ---------- reachability (Dijkstra; units block) ----------
@@ -470,7 +470,8 @@ function checkEnd(roundEnd) {
   else if (o.type === 'escape') { if (allE) return win(); }   // nobody left to stop the column: the way out is open
 }
 function end(win) {
-  B.over = { win, round: B.round };
+  let autoLoss = false; if (win && !B.headless && (B.autoTurns || 0) * 2 > (B.pTurns || 0)) { win = false; autoLoss = true; }   // the autopilot fought most of the battle: no victory without a human commander
+  B.over = { win, round: B.round, autoLoss };
   const surv = B.units.filter(u => u.side === 'P' && (alive(u) || u.gone === 'fled' || u.gone === 'escaped')).reduce((s, u) => s + u.men, 0);
   B.over.lossP = Math.max(0, Math.round(B.startMen - surv)); B.over.startMen = B.startMen; B.over.lossE = Math.round(B.lostE);
   const lr = B.over.lossP / Math.max(1, B.startMen);

@@ -341,7 +341,7 @@ function battleEnd(r) {
   save();
   const hr = { win: T('histWin'), loss: T('histLoss'), draw: T('histDraw') }[b.hres || 'win'];
   const html = `<h2>${r.win ? '🏆 ' + T('victory') : T('defeat')}</h2>${r.win ? `<div class="stars" style="font-size:24px">${starStr(r.stars)}</div>` : ''}
-    <p>${T('losses')}: ${r.lossP} / ${r.startMen} ${T('men')} · ${T('enemyLosses')}: ${r.lossE}${r.win ? ` · ${T('reward')}: ⚜ ${reward}` : ''}</p>
+    ${r.autoLoss ? `<p style="color:#ffb0a0">${T('autoLoss')}</p>` : ''}<p>${T('losses')}: ${r.lossP} / ${r.startMen} ${T('men')} · ${T('enemyLosses')}: ${r.lossE}${r.win ? ` · ${T('reward')}: ⚜ ${reward}` : ''}</p>
     <div class="hist"><b>${T('history')}</b> <i>(${T('historical')}: ${hr})</i><p id="resTxt">${L(b.hist)}</p></div>`;
   const btns = [];
   if (!r.win) {

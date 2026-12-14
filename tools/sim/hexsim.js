@@ -11,7 +11,7 @@ for (const cp of ctx.CAMPAIGNS) for (const b of cp.battles) {
   const res = []; let w = 0;
   for (let run = 0; run < runs; run++) {
     const spec = Object.assign({}, b, { era: +b.date.slice(0, 4) });
-    ctx.startBattle(spec, { diff: 1, train: 0, supply: 0, reserve: [], headless: true }); const B = ctx.B; B.auto = true;
+    ctx.startBattle(spec, { diff: +(process.env.DIFF ?? 1), train: 0, supply: 0, reserve: [], headless: true }); const B = ctx.B; B.auto = true; if (process.env.PLAYERAUTO) B.headless = false;   // PLAYERAUTO=1: simulate the in-game Auto button (with its penalty)
     let n = 0;
     while (!B.over && B.round <= 60 && n++ < 20000) ctx.aiTurn(B.cur);
     if (B.over && B.over.win) w++;
