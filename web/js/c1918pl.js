@@ -28,8 +28,8 @@ CAMPAIGNS.push({
         'On 27–28 December 1918 the insurgents took control of most of Poznań: the station, the post office, the police headquarters and the barracks. On 6 January 1919 they captured the Citadel. Among the victims of the first day was Franciszek Ratajczak, regarded as the first insurgent to fall.',
         '27–28 грудня 1918 року повстанці опанували більшу частину Познані: вокзал, пошту, управління поліції й казарми. 6 січня 1919 року вони здобули Цитадель. Серед загиблих першого дня був Францішек Ратайчак, якого вважають першим полеглим повстанцем.'),
       map: { w: 40, h: 26, seed: 261, urban: true, winter: true, base: 't', f: [['town', 0, 0, 39, 25, 0, 5, 4], ['rail', [[30, 0], [31, 26]]], ['rect', 27, 10, 29, 16, 't'], ['tile', 28, 12, 'h'], ['tile', 28, 14, 'h'], ['street', [[0, 13], [39, 13]], 2]] },
-      P: [['pow18', 4, 8], ['pow18', 4, 17], ['pow18', 8, 13], ['pow18', 3, 4], ['km', 6, 11]],
-      E: [['niem18', 27, 11], ['niem18', 27, 15], ['niem_km18', 28, 13], ['niem18', 18, 6, { ai: 'attack', wakeT: 50 }], ['niem_km18', 17, 20], ['niem18', 34, 20, { wake: 6 }]],
+      P: [['pow18', 4, 8], ['pow18', 4, 17], ['pow18', 8, 13], ['pow18', 3, 4], ['pow18', 3, 21], ['km', 6, 11], ['km', 6, 15]],
+      E: [['niem18', 27, 11], ['niem18', 27, 15], ['niem_km18', 28, 13], ['niem18', 18, 6, { ai: 'attack', wakeT: 50 }], ['niem18', 34, 20, { wake: 6 }]],
       obj: { type: 'capture', x: 28, y: 13, r: 3, hold: 35 },
     },
     {

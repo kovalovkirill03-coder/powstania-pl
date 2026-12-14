@@ -218,10 +218,10 @@ function hLine(a, b) {
 function canSee(u, t) {
   if (u.k === 'samolot') return true;
   const d = hDist(u.i, t.i); if (d <= 2) return true;
-  const tt = hTer(t.i), town = tt === 'h' || tt === 'u';
-  if (TER[tt].blk && d > (town ? 3 : 2) && !(t.firedR >= B.round - 1)) return false;   // a quiet unit in cover is spotted only up close; windows and rubble give it away sooner than a forest
+  const tt = hTer(t.i);
+  if (tt === 'F' && d > 2 && !(t.firedR >= B.round - 1)) return false;   // a quiet unit in a forest is spotted only up close
   if (u.d.cls === 'art') return true;   // guns lob over trees and roofs
-  let blk = 0; for (const j of hLine(u.i, t.i)) if (j >= 0 && TER[hTer(j)].blk) blk += hTer(j) === 'F' ? 1 : .5;   // streets and gaps between houses leave lines of fire
+  let blk = 0; for (const j of hLine(u.i, t.i)) if (j >= 0 && hTer(j) === 'F') blk++;   // only forest blocks sight; houses and rubble give cover, not invisibility
   return blk < (hTer(u.i) === 'H' ? 3 : 2);
 }
 function shootWhyNot(u, t) {   // reason a shot is impossible (for the UI)
