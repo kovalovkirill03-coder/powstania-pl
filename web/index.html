@@ -151,9 +151,17 @@ button.on{background:linear-gradient(#b8862e,#6a4614);border-color:var(--gold2);
 #bbtns{flex-wrap:nowrap}
 @media (max-width:760px){#bq{display:none}}
 @media (max-height:500px){#bbtns button{padding:5px 8px;font-size:12.5px}#bsel{font-size:11px;padding:4px 8px;max-width:40%}#bsel .hint{display:none}#bq .qi{width:24px;height:24px}#bq .qi img{width:20px;height:20px}#bhud .ttl,#bhud .bobj,#bhud .btime{font-size:11.5px;padding:3px 7px}#bhud button{padding:4px 9px;font-size:13px}.bmsgs .m{font-size:11px}}
+#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#1c1712;color:#fbe9b8;text-align:center;padding:20px;transition:opacity .6s}
+#splash.off{opacity:0;pointer-events:none}
+#splash .sp1{font-size:14px;letter-spacing:4px;text-transform:uppercase;opacity:.7}
+#splash .sp2{font-size:clamp(20px,4.5vw,38px);font-weight:bold;color:var(--gold,#d8b850)}
+#splash .sp3{font-size:clamp(14px,2.6vw,22px)}
 </style>
 </head>
 <body>
+<div id="splash"><div class="sp1">Sponsored by</div><div class="sp2">LO Piastów</div><div class="sp3">im. Adama Mickiewicza</div></div>
+<script>(() => { const e = document.getElementById('splash'), go = () => { e.classList.add('off'); setTimeout(() => e.remove(), 700); };
+  if (/battle=|cmap=/.test(location.hash)) return e.remove(); e.onclick = go; setTimeout(go, 2600); })();</script>
 <div id="menu" class="scr on">
   <canvas id="menuMap"></canvas>
   <div class="langs" id="langs"></div>
