@@ -390,11 +390,13 @@ function hud(force) {
 }
 const QICON = new Map();
 function qIcon(u) {
-  const era = B.spec.era || 1800, key = u.k + '|' + u.side + '|' + era; let url = QICON.get(key); if (url) return url;
+  const era = B.spec.era || 1800, key = u.k + '|' + u.side + '|' + era + '|' + JSON.stringify(u.name || ''); let url = QICON.get(key); if (url) return url;
   const cv = document.createElement('canvas'); cv.width = cv.height = 26; const c = cv.getContext('2d');
   c.fillStyle = u.side === 'P' ? '#3a2c88' : '#8a2218'; c.fillRect(0, 0, 26, 26); c.fillStyle = u.side === 'P' ? '#5a4aa8' : '#b03a2a'; c.fillRect(0, 0, 26, 8);
-  const f = unitIcon(u, era), k = Math.min(1, 24 / f.spr.height, 30 / f.spr.width); c.imageSmoothingEnabled = false;
-  c.drawImage(f.spr, Math.round(13 - f.ax * k), Math.round(25 - f.ay * k), Math.round(f.spr.width * k), Math.round(f.spr.height * k));
+  const im = BV.hd && puImg(puName(u, era));
+  if (im) { const ar = im.width / im.height, w = ar > 1 ? 25 : 25 * ar, h = w / ar; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.save(); c.translate(13, 0); if (PU_LEFT.has(puName(u, era)) !== (u.side === 'E')) c.scale(-1, 1); c.drawImage(im, -w / 2, 25 - h, w, h); c.restore(); }
+  else { const f = unitIcon(u, era), k = Math.min(1, 24 / f.spr.height, 30 / f.spr.width); c.imageSmoothingEnabled = false;
+  c.drawImage(f.spr, Math.round(13 - f.ax * k), Math.round(25 - f.ay * k), Math.round(f.spr.width * k), Math.round(f.spr.height * k)); }
   url = cv.toDataURL(); QICON.set(key, url); return url;
 }
 function queueBar() {
@@ -479,7 +481,7 @@ function onTap(e, p) {
 }
 function unitModal(u) {
   const era = B.spec.era || 1800, d = u.d;
-  modal(`<div class="fu" style="align-items:flex-start"><img src="${unitPortrait(u.k, d, era)}" style="width:96px;height:96px"><div>${unitInfo(u)}<br><span style="opacity:.8">${T('initiative')} ${Math.round(u.ini)} · ${T('melee')} ${d.mel} · ${T('fire')} ${d.fire}${d.at ? ' · AT ' + d.at : ''}</span></div></div>`, [[T('next'), null]]);
+  modal(`<div class="fu" style="align-items:flex-start"><img src="${unitPortrait(u.k, d, era, u.side, u.name)}" style="width:96px;height:96px"><div>${unitInfo(u)}<br><span style="opacity:.8">${T('initiative')} ${Math.round(u.ini)} · ${T('melee')} ${d.mel} · ${T('fire')} ${d.fire}${d.at ? ' · AT ' + d.at : ''}</span></div></div>`, [[T('next'), null]]);
 }
 
 // ---------- main loop ----------
@@ -505,7 +507,7 @@ function loop(ts) {
   BV.raf = requestAnimationFrame(loop);
 }
 function openBattle(spec, opt, onEnd) {
-  if (typeof PART !== 'undefined' && !PART.done) { PART.p.then(() => { PART.done = true; openBattle(spec, opt, onEnd); }); return; }
+  if (typeof PART !== 'undefined' && (!PART.done || !PU.done)) { Promise.all([PART.p, PU.p]).then(() => { PART.done = true; openBattle(spec, opt, onEnd); }); return; }
   startBattle(spec, opt);
   BV.cv = document.getElementById('bcv'); BV.ctx = BV.cv.getContext('2d'); BV.onEnd = onEnd; BV.ended = false; BV.endT = 0; BV.last = 0;
   BV.ds = new Map(); BV.evq = []; BV.anim = null; BV.fx = []; BV.corpses = []; BV.hover = -1; BV.pend = null; BV.Rkey = ''; BV.qKey = ''; BV.userCam = false;

@@ -159,18 +159,20 @@ function paintTerrainHD() {
 const PU_ALIAS = { koz_nadw: 'kozak_pie', reg_koz: 'kozak_pie', czeka: 'czerw', niem_km18: 'maxim', km: 'maxim', ua_km: 'maxim', hetm_km: 'maxim',
   czerw_km: 'maxim', nkvd_km: 'maxim', de_mg: 'mg42', upa_km: 'upa', art18: 'art20', niem_art18: 'art20', hetm_poc: 'pociag' };
 const PU_NO = new Set(['samolot', 'de_mortar', 'ua_art', 'hetm_art', 'sow_art']);   // no period-correct painting yet: keep the pixel sprite
-const PU = { img: {}, want: new Set() };
+const PU = { img: {}, done: false };
+const PU_ALL = ['ak_at','ak_km','ak_strz','ak_szt','art17','art18c','art19','art20','bialy_kaw','bialy','cmd_de19','cmd_de44','cmd_koz','cmd_mos','cmd_ofic20','cmd_pl17','cmd_red','cmd_ros','cmd_tur','czern','czerw_kaw','czerw','de_gren','de_pol','de_ss','de_tank','dragon','gen1831','hajdamak','hetm_ofic','husaria','janczar','jazda63','konfed','kosy','kozak_jaz','kozak_pie','koz_konni','krakusi','maxim','mg42','mieszczanie','milicja','mos_jaz','niem18','nkvd','ofic1794','panc_auto','pancerni','pantera','piech_nm','pociag','pol_pie19','pol_pie20','pol_pie','pow18','pow_sl','powst63','pow_ua','prus_hus','prus_pie19','prus_pie','ros_drag','ros_gwar','ros_kozak','ros_pie19','ros_pie63','ros_pie','ros_strz','serdiuk','sicz','sipah','sow_panc','strzelcy','strzelec_mos','taczanka','tatar','ulani','unr_pie','upa_at','upa','zuawi'];
+PU.p = Promise.all(PU_ALL.map(n => new Promise(res => { const m = new Image(); m.onload = m.onerror = () => res(); m.src = `img/u/${n}.png`; PU.img[n] = m; }))).then(() => { PU.done = true; });
 function puName(u, era) {
   const k = u.k; if (PU_NO.has(k)) return null;
-  if (k === 'cmd') return puHero(u.side, era);
+  if (k === 'cmd') return puHero(u.side, era, u.name);
   if (u.d.cls === 'art') return era < 1700 ? 'art17' : era < 1800 ? 'art18c' : era < 1900 ? 'art19' : PU_ALIAS[k] || null;
   return PU_ALIAS[k] || k;
 }
 // the commander painting for a side: by campaign and era
-function puHero(side, era) {
-  const cid = typeof CUR !== 'undefined' && CUR ? CUR.id : '';
+function puHero(side, era, name) {
+  const cid = typeof CUR !== 'undefined' && CUR ? CUR.id : '', nm = JSON.stringify(name || '');
   if (side === 'P') {
-    if (era < 1700) return cid === '1648' || cid === '1659' || /Saha|Sagaj|Сагай/.test(JSON.stringify(B.spec.P || '')) && cid === '1621' ? 'cmd_koz' : 'cmd_pl17';
+    if (era < 1700) return cid === '1648' || cid === '1659' || /Saha|Сагай/.test(nm) ? 'cmd_koz' : 'cmd_pl17';
     if (era < 1780) return 'cmd_koz';
     if (era < 1840) return 'gen1831';
     if (era < 1900) return 'jazda63';
@@ -190,7 +192,7 @@ function puImg(n) {
   const im = PU.img[n]; if (im) return im.complete && im.naturalWidth ? im : null;
   const m = new Image(); m.src = `img/u/${n}.png`; PU.img[n] = m; return null;
 }
-function puPreload(units, era) { for (const u of units) puImg(puName(u, era)); puImg(puHero('P', era)); puImg(puHero('E', era)); }
+function puPreload(units, era) { for (const u of units) puImg(puName(u, era));  }
 const PU_LEFT = new Set(['cmd_tur', 'cmd_mos', 'cmd_ros', 'cmd_de19', 'cmd_red', 'cmd_de44']);   // painted facing left
 function puSize(u, im) {
   const cls = u.d.cls, ar = im.width / im.height;
@@ -239,8 +241,8 @@ function drawCorpseHD(c, k) {
 function drawHeroes(g, W, H, now) {
   const era = B.spec.era || 1800, sz = Math.round(Math.min(H * .3, W * .2));
   for (const side of ['P', 'E']) {
-    const n = puHero(side, era), im = puImg(n); if (!im) continue;
     const cmd = B.units.find(u => u.isCmd && u.side === side), dead = cmd && !alive(cmd);
+    const n = puHero(side, era, cmd && cmd.name), im = puImg(n); if (!im) continue;
     const h = sz, w = h * im.width / im.height, left = side === 'P', top = Math.round(H * .085);
     const x = left ? 6 : W - 6 - w, flip = left === PU_LEFT.has(n);
     g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
@@ -254,4 +256,17 @@ function drawHeroes(g, W, H, now) {
     if (nm) { const fs = Math.max(10, Math.round(h * .075)); g.font = `bold ${fs}px Georgia,serif`; g.textAlign = left ? 'left' : 'right';
       g.lineWidth = 3; g.strokeStyle = '#1a0e04'; g.strokeText(nm, left ? 8 : W - 8, top + h + fs + 2); g.fillStyle = dead ? '#a09080' : side === 'P' ? '#f6dc8a' : '#ffb0a0'; g.fillText(nm, left ? 8 : W - 8, top + h + fs + 2); g.textAlign = 'left'; }
   }
+}
+
+// briefing / info portrait from the painting; null when not loaded
+function puPortrait(k, d, era, side, name) {
+  const n = puName({ k, d, side, name }, era), im = puImg(n); if (!im) return null;
+  const cv = hdCanvas(96, 96), g = cv.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  const sky = g.createLinearGradient(0, 0, 0, 96); sky.addColorStop(0, '#6f8fb8'); sky.addColorStop(.55, '#b8c8cc'); sky.addColorStop(.62, '#6a8a40'); sky.addColorStop(1, '#3e5e24'); g.fillStyle = sky; g.fillRect(0, 0, 96, 96);
+  const ar = im.width / im.height, w = ar > 1.3 ? 92 : ar > .9 ? 108 : 122 * ar, h = w / ar;
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(48, 88, w * .4, 4, 0, 0, 7); g.fill();
+  g.save(); g.translate(48, 0); if (PU_LEFT.has(n) && side !== 'E' || !PU_LEFT.has(n) && side === 'E') g.scale(-1, 1); g.drawImage(im, -w / 2, ar > 1.3 ? 89 - h : 10, w, h); g.restore();
+  g.fillStyle = '#3a2208'; g.fillRect(0, 0, 96, 3); g.fillRect(0, 93, 96, 3); g.fillRect(0, 0, 3, 96); g.fillRect(93, 0, 3, 96);
+  g.fillStyle = '#d8b050'; g.fillRect(3, 3, 90, 2); g.fillRect(3, 91, 90, 2); g.fillRect(3, 3, 2, 90); g.fillRect(91, 3, 2, 90);
+  return cv.toDataURL();
 }

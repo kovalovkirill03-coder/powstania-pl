@@ -212,9 +212,10 @@ function hLine(a, b) {
 function canSee(u, t) {
   if (u.k === 'samolot') return true;
   const d = hDist(u.i, t.i); if (d <= 2) return true;
-  if (TER[hTer(t.i)].blk && !(t.firedR >= B.round - 1)) return false;
+  const tt = hTer(t.i), town = tt === 'h' || tt === 'u';
+  if (TER[tt].blk && d > (town ? 3 : 2) && !(t.firedR >= B.round - 1)) return false;   // a quiet unit in cover is spotted only up close; windows and rubble give it away sooner than a forest
   if (u.d.cls === 'art') return true;   // guns lob over trees and roofs
-  let blk = 0; for (const j of hLine(u.i, t.i)) if (j >= 0 && TER[hTer(j)].blk) blk++;
+  let blk = 0; for (const j of hLine(u.i, t.i)) if (j >= 0 && TER[hTer(j)].blk) blk += hTer(j) === 'F' ? 1 : .5;   // streets and gaps between houses leave lines of fire
   return blk < (hTer(u.i) === 'H' ? 3 : 2);
 }
 function shootWhyNot(u, t) {   // reason a shot is impossible (for the UI)

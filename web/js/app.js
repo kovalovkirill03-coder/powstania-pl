@@ -293,18 +293,19 @@ function drawCamp() {
 // ---------- briefing ----------
 function objLabel(o) { return { rout: T('objRout'), guns: T('objGuns'), capture: T('objCapture'), hold: T('objHold') + ` (${Math.ceil(o.time / ROUND_S)} ${T('roundsShort')})`, escape: T('objEscape') }[o.type] + (o.limit ? ` · ${T('roundsLeft')}: ${Math.ceil(o.limit / ROUND_S)}` : ''); }
 let BR_ERA = 1800;
-function forceList(list, extra) {
-  const g = {}; for (const s of list) { const k = s[0], o = s[3] || {}; const key = o.name ? L(o.name) + ' — ' + L(U[k].n) : L(U[k].n); g[key] = g[key] || { n: 0, men: 0, icon: unitPortrait(k, U[k], BR_ERA) }; g[key].n++; g[key].men += o.men || U[k].men; }
+function forceList(list, extra, side) {
+  const g = {}; for (const s of list) { const k = s[0], o = s[3] || {}; const key = o.name ? L(o.name) + ' — ' + L(U[k].n) : L(U[k].n); g[key] = g[key] || { n: 0, men: 0, icon: unitPortrait(k, U[k], BR_ERA, side, o.name) }; g[key].n++; g[key].men += o.men || U[k].men; }
   return Object.entries(g).map(([k, v]) => `<div class="fu"><img src="${v.icon}" alt=""><span>${v.n > 1 ? v.n + '× ' : ''}${esc(k)} <span style="opacity:.65">(${v.men})</span></span></div>`).join('') + (extra || '');
 }
 function openBrief(i) {
+  if (typeof PU !== 'undefined' && !PU.done) PU.p.then(() => { if (CB === i && CUR) openBrief(i); });
   const cp = CUR, b = cp.battles[i], st = cs(cp); CB = i; BR_ERA = +b.date.slice(0, 4);
   $('brTitle').textContent = `${i + 1}. ${L(b.name)}`; $('brDate').textContent = dateStr(b.date) + (b.place ? ' · ' + L(b.place) : '');
   $('brTxt').innerHTML = `<p>${L(b.brief)}</p>`;
   $('brObj').innerHTML = `<b>${T('objective')}:</b> ${objLabel(b.obj || { type: 'rout' })}` + (b.legend ? `<div style="color:#ff8a70;margin-top:6px">${T('legend')}</div>` : '');
   const res = st.reserve.length ? `<br><i>+ ${T('reserve')}: ${st.reserve.map(r => L(U[r.k].n)).join(', ')}</i>` : '';
   const pr = (b.R || []).filter(r => r.side === 'P').flatMap(r => r.u), er = (b.R || []).filter(r => r.side === 'E').flatMap(r => r.u);
-  $('brForces').innerHTML = `<div><h3>${T('yourForces')}</h3>${forceList(b.P.concat(pr), res)}</div><div><h3>${T('enemyForces')}</h3>${forceList(b.E.concat(er))}</div>`;
+  $('brForces').innerHTML = `<div><h3>${T('yourForces')}</h3>${forceList(b.P.concat(pr), res, 'P')}</div><div><h3>${T('enemyForces')}</h3>${forceList(b.E.concat(er), '', 'E')}</div>`;
   show('brief');
 }
 $('brGo').onclick = () => launch();

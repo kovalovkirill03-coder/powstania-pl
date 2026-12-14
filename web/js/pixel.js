@@ -362,8 +362,9 @@ const pxTextW = s => String(s).length * 4 - 1;
 
 // ---------- portrait for briefing lists (data URL) ----------
 const PXPORT = {};
-function unitPortrait(k, d, era) {
-  const key = k + '|' + era; if (PXPORT[key]) return PXPORT[key];
+function unitPortrait(k, d, era, side, name) {
+  const key = k + '|' + era + '|' + (side || 'P') + '|' + JSON.stringify(name || ''); if (PXPORT[key]) return PXPORT[key];
+  if (typeof puPortrait === 'function' && typeof PU !== 'undefined' && PU.done) { const hd = puPortrait(k, d, era, side || 'P', name); if (hd) return PXPORT[key] = hd; }
   const lo = document.createElement('canvas'); lo.width = lo.height = 32; const c = lo.getContext('2d');
   for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
     const sky = y < 20, n = pxH(x, y, 5);
@@ -380,7 +381,7 @@ function unitPortrait(k, d, era) {
   g.fillStyle = '#3a2208'; g.fillRect(0, 0, 96, 3); g.fillRect(0, 93, 96, 3); g.fillRect(0, 0, 3, 96); g.fillRect(93, 0, 3, 96);
   g.fillStyle = '#d8b050'; g.fillRect(3, 3, 90, 3); g.fillRect(3, 90, 90, 3); g.fillRect(3, 3, 3, 90); g.fillRect(90, 3, 3, 90);
   g.fillStyle = '#f6dc8a'; g.fillRect(3, 3, 90, 1); g.fillRect(3, 3, 1, 90);
-  return PXPORT[key] = cv.toDataURL();
+  const url = cv.toDataURL(); if (typeof PU === 'undefined' || PU.done) PXPORT[key] = url; return url;
 }
 function unitIcon(u, era) {   // small canvas for the initiative bar
   const cls = u.d.cls; return (cls === 'art' || cls === 'mg') ? pxCrewSprite(u, 0, era) : pxUnitSprite(u, 0, era);
