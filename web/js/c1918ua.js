@@ -17,7 +17,7 @@ CAMPAIGNS.push({
     'Директорія взяла владу в Києві, а 22 січня 1919 року проголосили Акт Злуки УНР із Західноукраїнською Народною Республікою. Проте незалежність тривала недовго: уже в лютому 1919 року більшовики зайняли Київ. Довга війна за Україну завершилася 1921 року її поділом між Польщею та Радянською Росією.'),
   battles: [
     {
-      id: 'bilacerkwa', date: '1918-11-15', ll: [49.8, 30.11], hres: 'win',
+      id: 'bilacerkwa', date: '1918-11-15', dk: [4, 3.38], ll: [49.8, 30.11], hres: 'win',
       name: N('Biała Cerkiew', 'Bila Tserkva', 'Біла Церква'),
       brief: N(
         'Dyrektoriat ogłosił powstanie w Białej Cerkwi, gdzie stacjonują Strzelcy Siczowi. Hetmańska załoga trzyma dworzec kolejowy. Zajmij dworzec, zanim z Kijowa przyjdą posiłki.',
@@ -34,7 +34,7 @@ CAMPAIGNS.push({
       obj: { type: 'capture', x: 27, y: 13, r: 3, hold: 30 },
     },
     {
-      id: 'motowilowka', date: '1918-11-18', ll: [50.17, 30.08], hres: 'win',
+      id: 'motowilowka', date: '1918-11-18', dk: [1.31, 0.8], ll: [50.17, 30.08], hres: 'win',
       name: N('Motowiłówka', 'Motovilivka', 'Мотовилівка'),
       brief: N(
         'Hetman wysłał przeciw nam pociągiem pancernym drużyny oficerskie i Serdiuków. Zajęliśmy pozycje przy stacji Motowiłówka. Rozbij desant, a pociąg zatrzymaj ogniem dział.',
@@ -50,7 +50,7 @@ CAMPAIGNS.push({
       obj: { type: 'rout' },
     },
     {
-      id: 'kijow1918', date: '1918-12-14', ll: [50.45, 30.52], hres: 'win',
+      id: 'kijow1918', date: '1918-12-14', dk: [2.16, 1.22], ll: [50.45, 30.52], hres: 'win',
       name: N('Kijów', 'Kyiv', 'Київ'),
       brief: N(
         'Wojska Dyrektoriatu otoczyły Kijów. Ostatni obrońcy hetmana — oficerskie drużyny — trzymają się w centrum miasta. Niemiecki garnizon zachowuje neutralność. Zajmij centrum.',

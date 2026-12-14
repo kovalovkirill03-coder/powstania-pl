@@ -16,7 +16,7 @@ CAMPAIGNS.push({
     'Собеський писав королеві: «Venimus, vidimus, Deus vicit». Поразка під Віднем започаткувала довгий відступ Османської імперії з Центральної Європи. У війні, що настала потім, козаки знову воювали пліч-о-пліч із королівським військом у Молдові й над Дністром.'),
   battles: [
     {
-      id: 'kulczycki', date: '1683-08-13', ll: [48.21, 16.37], hres: 'win',
+      id: 'kulczycki', date: '1683-08-13', dk: [4, 4], ll: [48.21, 16.37], hres: 'win',
       name: N('Misja Kulczyckiego', 'Kulchytsky’s Mission', 'Місія Кульчицького'),
       brief: N(
         'Kulczycki w tureckim przebraniu i jego towarzysz muszą przejść przez obozy oblężnicze na wschód, do wojsk cesarskich. Omijaj posterunki, nie wdawaj się w walkę — patrole spahisów krążą po polach.',
@@ -33,7 +33,7 @@ CAMPAIGNS.push({
       obj: { type: 'escape', edge: 'e', min: .5 },
     },
     {
-      id: 'kahlenberg', date: '1683-09-12', ll: [48.27, 16.33], hres: 'win',
+      id: 'kahlenberg', date: '1683-09-12', dk: [0.75, 0.32], ll: [48.27, 16.33], hres: 'win',
       name: N('Wąwozy Lasu Wiedeńskiego', 'Ravines of the Vienna Woods', 'Яри Віденського лісу'),
       brief: N(
         'Rano piechota i dragonia muszą zejść wąwozami i przez winnice, wypierając janczarów z zabudowań. Bez tego husaria nie rozwinie się do szarży. Zajmij przedpole u wylotu wąwozu.',
@@ -50,7 +50,7 @@ CAMPAIGNS.push({
       obj: { type: 'capture', x: 22, y: 13, r: 3.5, hold: 30 },
     },
     {
-      id: 'szarza1683', date: '1683-09-12', ll: [48.22, 16.3], hres: 'win',
+      id: 'szarza1683', date: '1683-09-12', dk: [2.29, 1.41], ll: [48.22, 16.3], hres: 'win',
       name: N('Wielka szarża', 'The Great Charge', 'Велика атака'),
       brief: N(
         'Popołudnie. Jazda wyszła na równinę. Pierwsza chorągiew husarska zbadała siły wroga — teraz król daje znak do szarży całej jazdy. Złam linię Turków i zdobądź obóz wezyra.',

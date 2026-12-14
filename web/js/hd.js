@@ -7,7 +7,7 @@ const PART_LIST = ['b_church', 'b_cottage', 'b_khata', 'b_manor', 'b_ruin', 'b_t
 const PART_TEX = ['x_cobble', 'x_dirt', 'x_earth', 'x_grass', 'x_marsh', 'x_snow', 'x_water', 'x_wheat'];
 PART.p = Promise.all([...PART_LIST.map(n => [n, 'png']), ...PART_TEX.map(n => [n, 'jpg'])].map(([n, e]) => new Promise(res => {
   const im = new Image(); im.onload = () => { PART.img[n] = im; res(); }; im.onerror = () => res(); im.src = `img/${n}.${e}`;
-}))).then(() => { PART.ready = PART_LIST.every(n => PART.img[n]) && PART_TEX.every(n => PART.img[n]); });
+}))).then(() => { PART.ready = PART_LIST.every(n => PART.img[n]) && PART_TEX.every(n => PART.img[n]); if (PART.ready && typeof CUR !== 'undefined' && CUR && document.getElementById('cmap') && document.getElementById('cmap').classList.contains('on')) drawCmap(); });
 
 function hdCanvas(w, h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; }
 
@@ -166,6 +166,8 @@ function puName(u, era) {
   const k = u.k; if (PU_NO.has(k)) return null;
   if (k === 'cmd') return puHero(u.side, era, u.name);
   if (u.d.cls === 'art' && era < 1900) return era < 1700 ? 'art17' : era < 1800 ? 'art18c' : 'art19';
+  if (era >= 1855 && (k === 'ros_pie' || k === 'ros_pie19' || k === 'ros_strz')) return 'ros_pie63';   // 1863: greatcoat and peaked cap, not the shako of 1831
+  if (era >= 1846 && k === 'strzelcy') return 'powst63';   // 1848/1863 insurgent riflemen, not the 1831 army
   return PU_ALIAS[k] || k;
 }
 // the commander painting for a side: by campaign and era
@@ -281,4 +283,53 @@ function puOutline(n, im, side) {
   g.globalCompositeOperation = 'source-in'; g.fillStyle = side === 'P' ? 'rgba(140,190,255,.9)' : 'rgba(255,110,90,.9)'; g.fillRect(0, 0, cv.width, cv.height);
   g.globalCompositeOperation = 'source-over'; g.filter = 'brightness(1.08) contrast(1.08)'; g.drawImage(im, PU_PAD, PU_PAD); g.filter = 'none';
   PU_OL.set(key, cv); return cv;
+}
+
+// ================= Painted campaign map: textures + painted trees; pixel overlays (towns, flags, heroes) stay on the low-res layer =================
+function geoHD(W, H, P, hl, opt, m) {
+  const { land, hot, riv, w, h, ps, lo, g, polyPath } = m;
+  const hi = hdCanvas(W, H), c = hi.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  const pat = (n, sc) => { const p = c.createPattern(PART.img[n], 'repeat'); p.setTransform(new DOMMatrix().scale(sc)); return p; };
+  const landP = new Path2D(), hotP = new Path2D();
+  for (const [iso, polys] of Object.entries(GEO.c)) for (const poly of polys) { const pp = polyPath(poly); landP.addPath(pp); if (hl.includes(iso)) hotP.addPath(pp); }
+  // sea
+  c.fillStyle = pat('x_water', .5); c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(10,30,60,.35)'; c.fillRect(0, 0, W, H);
+  // shore glow, then land
+  c.save(); c.shadowColor = 'rgba(210,190,130,.9)'; c.shadowBlur = 6; c.fillStyle = '#c8b070'; c.fill(landP); c.restore();
+  c.fillStyle = pat('x_grass', .55); c.fill(landP); c.fillStyle = 'rgba(255,245,200,.12)'; c.fill(landP);
+  // broad light / dark patches for relief
+  c.save(); c.clip(landP);
+  for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 3) { const n = vnoise(x / 18, y / 18, 11); if (n > .62 || n < .3) { c.fillStyle = n > .62 ? `rgba(255,240,190,${(n - .62) * .5})` : `rgba(20,30,10,${(.3 - n) * .35})`; c.fillRect(x * ps, y * ps, ps * 3, ps * 3); } }
+  // mountains (Carpathians): bare earth with snow-dusted pines
+  const isMtn = (x, y) => { if (!opt.inv) return false; const [la, lon] = opt.inv(x * ps, y * ps); return la < 49.6 && la > 47.2 && lon > 19 && lon < 26.4 && (la - 47.2) * 1.4 + Math.abs(lon - 23) * .05 < 3.4 && !(la > 49.2 && lon > 24.6); };
+  c.fillStyle = pat('x_earth', .5);
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (land[y * w + x] && isMtn(x, y)) c.fillRect(x * ps - ps, y * ps - ps, ps * 4, ps * 4);
+  c.restore();
+  // rivers
+  c.save(); c.clip(landP); c.lineJoin = c.lineCap = 'round';
+  for (const [lw, st] of [[ps * 2.6, 'rgba(200,190,140,.55)'], [ps * 1.7, '#3c78b0']]) { c.lineWidth = lw; c.strokeStyle = st || pat('x_water', .35);
+    for (const l of GEO.r) { const pp = new Path2D(); l.forEach(([lon, la], i) => { const [x, y] = P(la, lon); i ? pp.lineTo(x, y) : pp.moveTo(x, y); }); c.stroke(pp); } }
+  c.restore();
+  // scenery: painted forests, hills, mountain pines
+  const props = [], step = Math.max(9, Math.min(w, h) / 20), at = (mm, x, y) => x >= 0 && y >= 0 && x < w && y < h && mm[y * w + x];
+  for (let gy = -step; gy < h + step; gy += step * .8) for (let gx = -step; gx < w + step; gx += step) {
+    const x = Math.round(gx + (hash2(gx | 0, gy | 0, 1) - .5) * step * .9 + ((gy / step | 0) % 2) * step / 2), y = Math.round(gy + (hash2(gx | 0, gy | 0, 2) - .5) * step * .7);
+    if (!at(land, x, y) || at(riv, x, y)) continue;
+    const r = hash2(gx | 0, gy | 0, 3), v = (hash2(gx | 0, gy | 0, 4) * 8) | 0;
+    if (isMtn(x, y)) { if (r < .85) for (let k = 0; k < 3; k++) props.push({ x: x + (hash2(k, v, 8) - .5) * step * .6, y: y + (hash2(k, v, 9) - .5) * step * .4, n: k % 2 ? 'tw_pine' : 't_pine', s: 1.1 }); }
+    else if (r < .16) for (let k = 0; k < 7; k++) { const tx = x + (hash2(k, v, 5) - .5) * step * .8, ty = y + (hash2(k, v, 6) - .5) * step * .5; if (at(land, tx | 0, ty | 0) && !at(riv, tx | 0, ty | 0)) props.push({ x: tx, y: ty, n: ['t_oak', 't_pine', 't_birch'][(hash2(k, v, 7) * 3) | 0], s: .9 + hash2(k, v, 10) * .3 }); }
+    else if (r < .185) props.push({ x, y, n: 'p_haystack', s: .55 });
+    else if (r < .2) props.push({ x, y, n: 'b_windmill', s: .8 });
+  }
+  props.sort((a, b) => a.y - b.y);
+  const tw = Math.max(12, Math.min(W, H) / 26);
+  for (const q of props) { const im = PART.img[q.n]; if (!im) continue; const ww = tw * q.s, hh = ww * im.height / im.width, X = q.x * ps, Y = q.y * ps;
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(X, Y, ww * .35, ww * .1, 0, 0, 7); c.fill(); c.drawImage(im, X - ww / 2, Y - hh * .95, ww, hh); }
+  // foreign lands in shadow; golden dashed border of ours
+  const shade = hdCanvas(W, H), sc = shade.getContext('2d'); sc.fillStyle = 'rgba(15,10,5,.55)'; sc.fill(landP); sc.globalCompositeOperation = 'destination-out'; sc.fill(hotP);
+  c.drawImage(shade, 0, 0);
+  c.lineJoin = 'round'; c.strokeStyle = 'rgba(30,18,6,.85)'; c.lineWidth = Math.max(3, ps * 1.6); c.stroke(hotP);
+  c.setLineDash([ps * 3, ps * 2]); c.strokeStyle = '#e8c048'; c.lineWidth = Math.max(1.5, ps * .8); c.stroke(hotP); c.setLineDash([]);
+  const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .4, W / 2, H / 2, Math.max(W, H) * .72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  return { g, ps, w, h, blit(cc) { cc.imageSmoothingEnabled = true; cc.drawImage(hi, 0, 0, W, H); cc.imageSmoothingEnabled = false; cc.drawImage(lo, 0, 0, w * ps, h * ps); cc.imageSmoothingEnabled = true; } };
 }

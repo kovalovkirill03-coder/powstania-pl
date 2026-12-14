@@ -92,6 +92,7 @@ function startBattle(spec, opt) {
   };
   B.forts = new Map(); B.map = hexDown(tile); B.occ = new Int32Array(B.map.C * B.map.R);
   if (B.legend) B.diff.e *= 1.3;
+  if (spec.dk && opt.diff >= 2) { const k = spec.dk[opt.diff - 2]; B.diff.e = 1 + (B.diff.e - 1) * k; B.diff.p = 1 + (B.diff.p - 1) * k; }   // per-battle tuning of Hard/Hell: as hard as possible while some line of play still wins
   const o = B.obj;
   if (o.x != null) { B.zone = { i: hOf(o.x, o.y), r: Math.max(1, Math.floor(o.r / 2 + .25)) }; }
   B.ex = { fire: 1 + .08 * (opt.train || 0), mor: 8 * (opt.supply || 0) };

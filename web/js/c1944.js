@@ -16,7 +16,7 @@ CAMPAIGNS.push({
     '2 жовтня 1944 року генерал Тадеуш Бур-Коморовський підписав акт капітуляції. Вояків АК визнали комбатантами, і вони пішли в полон; цивільне населення вигнали з міста, а німці висаджували будинок за будинком. Коли в січні 1945 року Червона армія увійшла до Варшави, місто було морем руїн. Пам’ять про повстання в ПНР роками придушували.'),
   battles: [
     {
-      id: 'gesiowka', date: '1944-08-05', ll: [52.247, 20.99], hres: 'win',
+      id: 'gesiowka', date: '1944-08-05', dk: [2.88, 1.5], ll: [52.247, 20.99], hres: 'win',
       name: N('Gęsiówka', 'Gęsiówka', 'Ґенсювка'),
       brief: N(
         'Batalion „Zośka” zdobył dwa niemieckie czołgi Pantera. Jeden z nich, „Magda”, poprowadzi natarcie na obóz koncentracyjny przy ulicy Gęsiej, gdzie Niemcy więżą Żydów z całej Europy. Zdobądź obóz i uwolnij więźniów.',
@@ -32,7 +32,7 @@ CAMPAIGNS.push({
       obj: { type: 'capture', x: 30, y: 12.5, r: 3.5, hold: 30 },
     },
     {
-      id: 'past', date: '1944-08-20', ll: [52.233, 21.004], hres: 'win',
+      id: 'past', date: '1944-08-20', dk: [4, 2.35], ll: [52.233, 21.004], hres: 'win',
       name: N('Zdobycie PAST-y', 'Capture of the PAST building', 'Здобуття будинку PAST'),
       brief: N(
         'Gmach Polskiej Akcyjnej Spółki Telefonicznej przy ulicy Zielnej to niemiecka twierdza w środku Śródmieścia. Ogień z jej wieży nęka powstańców od tygodni. Batalion „Kiliński” przygotował szturm z miotaczami ognia i ładunkami. Zdobądź budynek.',
@@ -48,7 +48,7 @@ CAMPAIGNS.push({
       obj: { type: 'capture', x: 26.5, y: 11.5, r: 3, hold: 30 },
     },
     {
-      id: 'staremiasto', legend: true, date: '1944-08-25', ll: [52.25, 21.012], hres: 'loss',
+      id: 'staremiasto', dk: [0.5, 0.33], legend: true, date: '1944-08-25', ll: [52.25, 21.012], hres: 'loss',
       name: N('Obrona Starego Miasta', 'Defence of the Old Town', 'Оборона Старого Міста'),
       brief: N(
         'Grupa „Północ” broni Starego Miasta przed oddziałami Reinefartha. Niemcy atakują czołgami, piechotą i moździerzami, a Stuki bombardują kamienice. Utrzymaj barykady jak najdłużej.',
@@ -65,7 +65,7 @@ CAMPAIGNS.push({
       obj: { type: 'hold', x: 13, y: 13, r: 6, time: 300 },
     },
     {
-      id: 'czerniakow', date: '1944-09-16', ll: [52.21, 21.05], hres: 'loss',
+      id: 'czerniakow', date: '1944-09-16', dk: [4, 3.94], ll: [52.21, 21.05], hres: 'loss',
       name: N('Przyczółek czerniakowski', 'The Czerniaków bridgehead', 'Чернякувський плацдарм'),
       brief: N(
         'Zgrupowanie „Radosław” broni wąskiego skrawka nad Wisłą. Przez rzekę przeprawiają się żołnierze 1. Armii Wojska Polskiego. Niemcy zaciskają pierścień. Utrzymaj przyczółek do końca czasu, by osłonić przeprawę.',

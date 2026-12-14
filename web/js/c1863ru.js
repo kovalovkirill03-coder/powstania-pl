@@ -16,7 +16,7 @@ CAMPAIGNS.push({
     'Повстання впало 1864 року. Про могилу Потебні під Ойцовом дбали поляки, а Олександр Герцен писав про нього, що він віддав життя за свободу обох народів.'),
   battles: [
     {
-      id: 'skala63', date: '1863-03-05', ll: [50.23, 19.86], hres: 'win',
+      id: 'skala63', date: '1863-03-05', dk: [2.25, 1.22], ll: [50.23, 19.86], hres: 'win',
       name: N('Skała', 'Skała', 'Скала'),
       brief: N(
         'Noc. Rosjanie rozbili obóz na cmentarzu pod Skałą. Langiewicz uderza z zaskoczenia — kosynierzy Potebni idą w pierwszej linii. Zdobądź cmentarz i zmuś wroga do odwrotu.',
@@ -34,7 +34,7 @@ CAMPAIGNS.push({
       obj: { type: 'capture', x: 29, y: 13, r: 3, hold: 30 },
     },
     {
-      id: 'miropol', date: '1863-05-17', ll: [50.1, 27.7], hres: 'loss',
+      id: 'miropol', date: '1863-05-17', dk: [4, 2.48], ll: [50.1, 27.7], hres: 'loss',
       name: N('Miropol', 'Myropil', 'Миропіль'),
       brief: N(
         'Wołyńscy powstańcy zostali dopadnięci pod Miropolem przez Rosjan kapitana Kaznakowa. Przebij się na zachód, ku Galicji — wyprowadź jak najwięcej ludzi.',
@@ -52,7 +52,7 @@ CAMPAIGNS.push({
       obj: { type: 'escape', edge: 'w', min: .35 },
     },
     {
-      id: 'salicha', date: '1863-05-26', ll: [49.8, 27.2], hres: 'win',
+      id: 'salicha', date: '1863-05-26', dk: [1.63, 0.88], ll: [49.8, 27.2], hres: 'win',
       name: N('Salicha', 'Salykha', 'Салиха'),
       brief: N(
         'Jazda Edmunda Różyckiego idzie na zachód, ku Galicji. Rosjanie zastępują jej drogę. Użyj szybkości: zwiąż piechotę ogniem, a jazdą uderz w skrzydło.',

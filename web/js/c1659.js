@@ -17,7 +17,7 @@ CAMPAIGNS.push({
     'Звістка про Конотоп викликала в Москві паніку — почали зміцнювати столицю. Але вже восени 1659 року частина старшини збунтувалася проти Виговського, і гетьманом став Юрій Хмельницький. Гадяцька унія залишилася нездійсненою мрією про спільну державу поляків, литовців і русинів.'),
   battles: [
     {
-      id: 'konotop_obl', date: '1659-05-20', ll: [51.24, 33.2], hres: 'win',
+      id: 'konotop_obl', date: '1659-05-20', dk: [4, 2.21], ll: [51.24, 33.2], hres: 'win',
       name: N('Oblężenie Konotopu', 'Siege of Konotop', 'Облога Конотопа'),
       brief: N(
         'Pułkownik nieżyński Hryhorij Hulanicki z kilkoma tysiącami Kozaków broni Konotopu przed wielokrotnie silniejszą armią Trubeckiego. Trzymaj wały i odpieraj szturmy, dopóki hetman nie przyjdzie z odsieczą.',
@@ -35,7 +35,7 @@ CAMPAIGNS.push({
       obj: { type: 'hold', x: 10, y: 13, r: 5, time: 260 },
     },
     {
-      id: 'sosnowka', date: '1659-07-08', ll: [51.2, 33.35], hres: 'win',
+      id: 'sosnowka', date: '1659-07-08', dk: [4, 3], ll: [51.2, 33.35], hres: 'win',
       name: N('Zasadzka nad Sosnówką', 'Ambush on the Sosnivka', 'Засідка над Соснівкою'),
       brief: N(
         'Plan hetmana: jazda kozacka zaczepi obóz kniazia Pożarskiego i upozoruje ucieczkę za rzekę. Nocą rozebrano most i spiętrzono wodę — łąki w dolinie zamieniły się w bagno. Wciągnij moskiewską jazdę w dolinę, a gdy ugrzęźnie, z zachodu uderzą główne siły, a ze wschodu Tatarzy chana.',
@@ -54,7 +54,7 @@ CAMPAIGNS.push({
       obj: { type: 'rout' },
     },
     {
-      id: 'konotop_odw', date: '1659-07-10', ll: [51.3, 33.5], hres: 'draw',
+      id: 'konotop_odw', date: '1659-07-10', dk: [1.56, 0.85], ll: [51.3, 33.5], hres: 'draw',
       name: N('Odwrót Trubeckiego', 'Trubetskoy’s Retreat', 'Відступ Трубецького'),
       brief: N(
         'Po klęsce Pożarskiego Trubecki zwinął oblężenie i cofa się w taborze ku Putywlowi. Ścigaj go, rozbij osłonę i zdobądź działa, zanim tabor ujdzie za granicę.',

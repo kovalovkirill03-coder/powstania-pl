@@ -114,6 +114,7 @@ function geoPx(W, H, P, hl, opt) {
   const hot = mask(mc => { for (const [iso, polys] of Object.entries(GEO.c)) if (hl.includes(iso)) for (const poly of polys) mc.fill(polyPath(poly)); });
   const riv = mask(mc => { mc.lineWidth = ps * 1.15; mc.lineJoin = 'round'; for (const l of GEO.r) { const pp = new Path2D(); l.forEach(([lo, la], i) => { const [x, y] = P(la, lo); i ? pp.lineTo(x, y) : pp.moveTo(x, y); }); mc.stroke(pp); } }, 70);
   const lo = mk(), g = lo.getContext('2d'), id = g.createImageData(w, h), d = id.data;
+  if (opt.hd && typeof PART !== 'undefined' && PART.ready) return geoHD(W, H, P, hl, opt, { land, hot, riv, w, h, ps, lo, g, polyPath });
   const at = (m, x, y) => x >= 0 && y >= 0 && x < w && y < h && m[y * w + x];
   const isMtn = (x, y) => { if (!opt.inv) return false; const [la, lon] = opt.inv(x * ps, y * ps); return la < 49.6 && la > 47.2 && lon > 19 && lon < 26.4 && (la - 47.2) * 1.4 + Math.abs(lon - 23) * .05 < 3.4 && !(la > 49.2 && lon > 24.6); };
   const SEA = ['#173a60', '#1b446e', '#1f4c7a'], GR = ['#3e6a26', '#47752a', '#50822e', '#5a8c34'], MT = ['#6a6048', '#7a6e54', '#5e5642', '#86795c'];
@@ -227,7 +228,7 @@ function drawCmap() {
   let lo0 = 99, la0 = 99, lo1 = -99, la1 = -99; for (const b of cp.battles) { lo0 = Math.min(lo0, b.ll[1]); lo1 = Math.max(lo1, b.ll[1]); la0 = Math.min(la0, b.ll[0]); la1 = Math.max(la1, b.ll[0]); }
   const mlo = (lo0 + lo1) / 2, mla = (la0 + la1) / 2, slo = Math.max(3.2, (lo1 - lo0) * 1.5), sla = Math.max(2, (la1 - la0) * 1.5);
   const BB = [mlo - slo / 2, mla - sla / 2, mlo + slo / 2, mla + sla / 2], P = proj(BB, W, H);
-  const M = geoPx(W, H, P, cp.region === 'UA' ? ['UKR'] : cp.region === 'PLUA' ? ['POL', 'UKR'] : ['POL'], { inv: projInv(BB, W, H) }), g = M.g, ps = M.ps;
+  const M = geoPx(W, H, P, cp.region === 'UA' ? ['UKR'] : cp.region === 'PLUA' ? ['POL', 'UKR'] : ['POL'], { inv: projInv(BB, W, H), hd: true }), g = M.g, ps = M.ps;
   const fP = cp.flagP.join(','), fE = cp.flagE.join(',');
   const q = (la, lo) => { const [x, y] = P(la, lo); return [Math.round(x / ps), Math.round(y / ps)]; };
   const towns = [];

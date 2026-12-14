@@ -17,7 +17,7 @@ CAMPAIGNS.push({
     'Після Мацейовиць командування перебрав Томаш Вавжецький, але 4 листопада війська Суворова здобули варшавську Прагу, вбивши тисячі оборонців і мешканців. Варшава капітулювала. 1795 року Росія, Пруссія та Австрія здійснили третій поділ. Костюшко вийшов з російської в’язниці 1796 року й до кінця життя залишився символом боротьби за свободу.'),
   battles: [
     {
-      id: 'raclawice', date: '1794-04-04', ll: [50.27, 20.23], hres: 'win',
+      id: 'raclawice', date: '1794-04-04', dk: [4, 2.44], ll: [50.27, 20.23], hres: 'win',
       name: N('Racławice', 'Racławice', 'Рацлавиці'),
       brief: N(
         'Korpus generała Tormasowa zagradza nam drogę do Warszawy. Rosyjskie działa stoją na wzgórzu, a piechota osłania je w zaroślach. Kościuszko osobiście poprowadzi kosynierów krakowskich na baterię. Zdobądź lub zniszcz działa wroga.',
@@ -33,7 +33,7 @@ CAMPAIGNS.push({
       obj: { type: 'guns' },
     },
     {
-      id: 'warszawa1794', date: '1794-04-17', ll: [52.245, 21.01], hres: 'win',
+      id: 'warszawa1794', date: '1794-04-17', dk: [0.56, 0.38], ll: [52.245, 21.01], hres: 'win',
       name: N('Insurekcja warszawska', 'Warsaw Insurrection', 'Варшавське повстання 1794'),
       brief: N(
         'Wielki Czwartek, świt. Rosyjski garnizon ambasadora Igelströma ma rozbroić polskie oddziały. Uprzedzamy go: żołnierze i mieszczanie Jana Kilińskiego wychodzą na ulice. Zdobądź pałac ambasady przy Miodowej.',
@@ -49,7 +49,7 @@ CAMPAIGNS.push({
       obj: { type: 'capture', x: 26, y: 13, r: 3, hold: 40 },
     },
     {
-      id: 'szczekociny', legend: true, date: '1794-06-06', ll: [50.63, 19.82], hres: 'loss',
+      id: 'szczekociny', dk: [0.85, 0.66], legend: true, date: '1794-06-06', ll: [50.63, 19.82], hres: 'loss',
       name: N('Szczekociny', 'Szczekociny', 'Щекоцини'),
       brief: N(
         'Do Rosjan Denisowa dołączyła armia pruska pod osobistym dowództwem króla Fryderyka Wilhelma II. Przewaga wroga jest ogromna. Utrzymaj pozycję na wzgórzach do końca czasu, by armia mogła wycofać się w porządku.',
@@ -67,7 +67,7 @@ CAMPAIGNS.push({
       obj: { type: 'hold', x: 12, y: 13, r: 6, time: 300 },
     },
     {
-      id: 'maciejowice', legend: true, date: '1794-10-10', ll: [51.69, 21.56], hres: 'loss',
+      id: 'maciejowice', dk: [0.69, 0.42], legend: true, date: '1794-10-10', ll: [51.69, 21.56], hres: 'loss',
       name: N('Maciejowice', 'Maciejowice', 'Мацейовиці'),
       brief: N(
         'Kościuszko chce nie dopuścić do połączenia korpusów Fersena i Suworowa. Czeka na nas tylko część wojska — dywizja Adama Ponińskiego ma nadejść z północy. Broń wzgórza przy dworze do końca czasu.',

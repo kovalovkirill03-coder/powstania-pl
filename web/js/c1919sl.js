@@ -17,7 +17,7 @@ CAMPAIGNS.push({
     'У жовтні 1921 року Рада послів поділила Верхню Сілезію. Польща отримала меншу частину території, але з Катовіцами, більшістю вугільних шахт і металургійних заводів. У червні 1922 року польське військо урочисто вступило до Сілезії. Сілезьке воєводство отримало широку автономію й власний Сілезький сейм.'),
   battles: [
     {
-      id: 'pszczyna1919', date: '1919-08-17', ll: [49.98, 18.95], hres: 'loss',
+      id: 'pszczyna1919', date: '1919-08-17', dk: [0.44, 0.52], ll: [49.98, 18.95], hres: 'loss',
       name: N('I powstanie — ziemia pszczyńska', 'First Uprising — Pszczyna district', 'Перше повстання — Пщинщина'),
       brief: N(
         'Po strzelaninie w kopalni „Mysłowice” wybucha pierwsze powstanie. Najsilniejsze jest w powiecie pszczyńskim i rybnickim. Zajmij wieś przy kopalni i utrzymaj ją, zanim nadejdzie Grenzschutz.',
@@ -34,7 +34,7 @@ CAMPAIGNS.push({
       obj: { type: 'hold', x: 20, y: 12, r: 5, time: 270 },
     },
     {
-      id: 'kedzierzyn', date: '1921-05-04', ll: [50.35, 18.21], hres: 'win',
+      id: 'kedzierzyn', date: '1921-05-04', dk: [3.75, 1.69], ll: [50.35, 18.21], hres: 'win',
       name: N('Kędzierzyn', 'Kędzierzyn', 'Кендзежин'),
       brief: N(
         'III powstanie. Węzeł kolejowy Kędzierzyn to klucz do zachodniej części okręgu. Nasz improwizowany pociąg pancerny wjedzie na stację, a piechota zaatakuje z flank. Zajmij dworzec.',
@@ -50,7 +50,7 @@ CAMPAIGNS.push({
       obj: { type: 'capture', x: 27.5, y: 12, r: 3, hold: 30 },
     },
     {
-      id: 'goraanny', legend: true, date: '1921-05-21', ll: [50.45, 18.17], hres: 'loss',
+      id: 'goraanny', dk: [0.81, 0.44], legend: true, date: '1921-05-21', ll: [50.45, 18.17], hres: 'loss',
       name: N('Góra Świętej Anny', 'St Anne’s Mountain', 'Гора Святої Анни'),
       brief: N(
         'Niemiecki Selbstschutz, wzmocniony ochotnikami z całych Niemiec, uderza na Górę Świętej Anny. Wzgórze z klasztorem panuje nad okolicą. Broń go jak najdłużej.',

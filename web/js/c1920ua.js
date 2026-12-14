@@ -18,7 +18,7 @@ CAMPAIGNS.push({
     'Восени 1922 року ЧК заманила отаманів Холодного Яру на нібито зустріч із підпіллям у Звенигородці й заарештувала їх. У лютому 1923 року в’язні підняли бунт у київській Лук’янівській в’язниці й загинули в бою з охороною. В Україні Холодний Яр став символом незламного опору.'),
   battles: [
     {
-      id: 'zasadzka1919', date: '1919-10-15', ll: [49.13, 32.35], hres: 'win',
+      id: 'zasadzka1919', date: '1919-10-15', dk: [1.81, 1.13], ll: [49.13, 32.35], hres: 'win',
       name: N('Zasadzka na białych', 'Ambush on the Whites', 'Засідка на білих'),
       brief: N(
         'Kolumna Armii Ochotniczej Denikina maszeruje drogą przez las ku Czehryniowi. Hajdamacy Chołodnego Jaru czekają w gęstwinie. Zatrzymaj kolumnę ogniem taczanek, a potem dobij ją jazdą.',
@@ -36,7 +36,7 @@ CAMPAIGNS.push({
       obj: { type: 'rout', limit: 540 },
     },
     {
-      id: 'melnyky', date: '1920-04-12', ll: [49.13, 32.38], hres: 'loss',
+      id: 'melnyky', date: '1920-04-12', dk: [0, 0], ll: [49.13, 32.38], hres: 'loss',
       name: N('Obrona Melnyków', 'Defence of Melnyky', 'Оборона Мельників'),
       brief: N(
         'Czerwona konnica otoczyła Melnyky, gdzie przebywa otaman Wasyl Czuczupak ze sztabem. Przebij się z oddziałem do lasu na wschodzie — wyprowadź przynajmniej połowę ludzi.',
@@ -54,7 +54,7 @@ CAMPAIGNS.push({
       obj: { type: 'escape', edge: 'e', min: .4 },
     },
     {
-      id: 'chjar1921', date: '1921-07-20', ll: [49.15, 32.4], hres: 'draw',
+      id: 'chjar1921', date: '1921-07-20', dk: [2.44, 1.44], ll: [49.15, 32.4], hres: 'draw',
       name: N('Bój w Chołodnym Jarze', 'Battle in Kholodny Yar', 'Бій у Холодному Яру'),
       brief: N(
         'Armia Czerwona i oddziały Czeka przeczesują las, by raz na zawsze skończyć z „bandytyzmem”. Otamani przygotowali okopy przy Monasterze Motronińskim. Odeprzyj obławę i rozbij oddziały wroga.',

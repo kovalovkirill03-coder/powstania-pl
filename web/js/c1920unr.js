@@ -16,7 +16,7 @@ CAMPAIGNS.push({
     'Під Базаром більшовики розстріляли 359 полонених, які відмовилися перейти на їхній бік. Петлюра залишився на еміграції; 1926 року його застрелили в Парижі. Союз Пілсудського й Петлюри та оборона Замостя залишилися символом польсько-українського братерства по зброї.'),
   battles: [
     {
-      id: 'kijow1920', date: '1920-05-07', ll: [50.45, 30.52], hres: 'win',
+      id: 'kijow1920', date: '1920-05-07', dk: [3.75, 1.64], ll: [50.45, 30.52], hres: 'win',
       name: N('Wyprawa kijowska', 'Kyiv Offensive', 'Київський похід'),
       brief: N(
         'Wojska polskie i ukraińskie zbliżają się do Kijowa. Czerwoni bronią przedmieścia na zachodnim brzegu Dniepru. Zajmij przyczółek przy moście, zanim wróg wysadzi przeprawę.',
@@ -33,7 +33,7 @@ CAMPAIGNS.push({
       obj: { type: 'capture', x: 31, y: 13, r: 3.5, hold: 30 },
     },
     {
-      id: 'zamosc1920', date: '1920-08-31', ll: [50.72, 23.25], hres: 'win',
+      id: 'zamosc1920', date: '1920-08-31', dk: [0.47, 0.44], ll: [50.72, 23.25], hres: 'win',
       name: N('Obrona Zamościa', 'Defence of Zamość', 'Оборона Замостя'),
       brief: N(
         '1. Armia Konna Budionnego idzie na Lwów i Zamość, by uderzyć na tyły wojsk broniących Warszawy. Zamościa bronią żołnierze 6. Dywizji URL i polska załoga. Utrzymaj miasto, aż nadejdzie odsiecz.',
@@ -51,7 +51,7 @@ CAMPAIGNS.push({
       obj: { type: 'hold', x: 13, y: 13, r: 5, time: 270 },
     },
     {
-      id: 'bazar', date: '1921-11-17', ll: [50.78, 28.65], hres: 'loss',
+      id: 'bazar', date: '1921-11-17', dk: [2.16, 0.95], ll: [50.78, 28.65], hres: 'loss',
       name: N('Drugi Pochód Zimowy', 'Second Winter Campaign', 'Другий зимовий похід'),
       brief: N(
         'Grupa Wołyńska gen. Jurka Tiutiunnyka przeszła granicę, by wzniecić powstanie przeciw bolszewikom. Pod Małymi Mińkami otacza ją konnica Kotowskiego. Przebij się na zachód — wyprowadź jak najwięcej ludzi.',
