@@ -1,7 +1,7 @@
 {
   "name": "powstania-pl",
   "productName": "Powstania PL",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Powstania — Polska i Ukraina 1648–1944",
   "main": "main.js",
   "author": {
@@ -49,5 +49,5 @@
       "maintainer": "kovalovkirill03-coder"
     }
   },
-  "homepage": "https://github.com/kovalovkirill03-coder/powstania"
+  "homepage": "https://github.com/kovalovkirill03-coder/powstania-pl"
 }
