@@ -16,7 +16,8 @@ CAMPAIGNS.push({
     '5 серпня 1864 року на схилах Варшавської цитаделі повісили Ромуальда Траугутта й чотирьох членів Національного уряду. Останні загони воювали до осені 1864 року, а ксьондз Станіслав Бжуска — до 1865-го. Десятки тисяч людей заслали до Сибіру. Цар наділив селян Королівства землею, а саму назву Королівства Польського замінили «Привіслянським краєм».'),
   battles: [
     {
-      id: 'wegrow', date: '1863-02-03', dk: [0.85, 0.42], ll: [52.4, 22.02], hres: 'win',
+      id: 'wegrow', date: '1863-02-03', ec: N('płk Gieorgij Papaafanasopuło', 'Col. Georgi Papaafanasopulo', 'полк. Георгій Папаафанасопуло'), dk: [0.85, 0.38], ll: [52.4, 22.02], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['ros_kozak', 6, 25, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['ros_pie19', 33, 25, { ai: 'attack' }]] }] }],
       name: N('Węgrów', 'Węgrów', 'Венгрув'),
       brief: N(
         'Oddziały powstańcze zebrały się w Węgrowie. Rosjanie podeszli od strony Sokołowa i ustawili działa na wzgórzu za miastem, zamykając drogę. Kosynierzy Władysława Jabłonowskiego uderzą na baterię, by reszta oddziału mogła się wymknąć. Wyprowadź co najmniej połowę ludzi przez północny skraj mapy.',
@@ -33,7 +34,8 @@ CAMPAIGNS.push({
       obj: { type: 'escape', edge: 'n', min: .5 },
     },
     {
-      id: 'malogoszcz', dk: [1.31, 0.75], legend: true, date: '1863-02-24', ll: [50.81, 20.26], hres: 'loss',
+      id: 'malogoszcz', dk: [1.31, 0.62], legend: true, date: '1863-02-24', ec: N('płk Dobrowolski', 'Col. Dobrovolsky', 'полк. Добровольський'), ll: [50.81, 20.26], hres: 'loss',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['ros_kozak', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['ros_pie19', 39, 22, { ai: 'attack' }]] }] }],
       name: N('Małogoszcz', 'Małogoszcz', 'Малогощ'),
       brief: N(
         'Oddział Mariana Langiewicza zajął Małogoszcz. Rosjanie nadchodzą z dwóch stron. Utrzymaj miasteczko do zmroku, by oddział mógł wycofać się w porządku.',
@@ -50,7 +52,8 @@ CAMPAIGNS.push({
       obj: { type: 'hold', x: 18, y: 13, r: 5, time: 270 },
     },
     {
-      id: 'grochowiska', date: '1863-03-18', dk: [4, 2.38], ll: [50.47, 20.63], hres: 'win',
+      id: 'grochowiska', date: '1863-03-18', ec: N('płk Ksawery Czengiery', 'Col. Ksawery Czengiery', 'полк. Ксаверій Ченгері'), dk: [4, 1.75], ll: [50.47, 20.63], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['ros_kozak', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['ros_pie19', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Grochowiska', 'Grochowiska', 'Гроховиська'),
       brief: N(
         'Langiewicz, ogłoszony dyktatorem powstania, stoi pod Grochowiskami. Rosjanie atakują jego obóz. Żuawi śmierci Rochebrune’a czekają na znak do kontrataku na bagnety. Odeprzyj natarcie i rozbij wroga.',
@@ -66,7 +69,8 @@ CAMPAIGNS.push({
       obj: { type: 'rout' },
     },
     {
-      id: 'zyrzyn', date: '1863-08-08', dk: [0.13, 0], ll: [51.5, 22.1], hres: 'win',
+      id: 'zyrzyn', date: '1863-08-08', ec: N('por. Laudański', 'Lt. Laudański', 'пор. Лауданський'), dk: [0.13, 0.69], ll: [51.5, 22.1], hres: 'win',
+      hard: [null, { R: [{ t: 140, side: 'E', u: [['ros_pie19', 6, 25, { ai: 'attack' }]] }] }],
       name: N('Żyrzyn', 'Żyrzyn', 'Жижин'),
       brief: N(
         'Michał Heydenreich „Kruk” przygotował zasadzkę na rosyjski konwój wiozący pieniądze z Lublina do Warszawy. Nasi strzelcy kryją się w zaroślach przy trakcie. Gdy kolumna wejdzie w pułapkę — rozbij ją.',

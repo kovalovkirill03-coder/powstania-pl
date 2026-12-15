@@ -16,7 +16,8 @@ CAMPAIGNS.push({
     'Після Пилявців шлях углиб Речі Посполитої був відкритий. Хмельницький облягав Львів і Замостя, а потім урочисто в’їхав до Києва. Зборів (1649), Берестечко (1651) і Батіг (1652) принесли змінні успіхи, а Переяславська угода 1654 року на століття пов’язала Гетьманщину з Москвою.'),
   battles: [
     {
-      id: 'zoltewody', date: '1648-05-16', dk: [4, 3.13], ll: [48.35, 33.5], hres: 'win',
+      id: 'zoltewody', date: '1648-05-16', dk: [4, 2.63], ll: [48.35, 33.5], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['husaria', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['piech_nm', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Żółte Wody', 'Zhovti Vody', 'Жовті Води'),
       brief: N(
         'Awangarda koronna Stefana Potockiego okopała się w taborze nad Żółtymi Wodami. W jej szeregach są Kozacy rejestrowi i dragoni ruscy — wielu z nich sprzyja powstaniu. Otocz tabor, ostrzeliwuj go i czekaj, aż rejestrowi przejdą na naszą stronę. Potem rozbij resztę.',
@@ -33,7 +34,8 @@ CAMPAIGNS.push({
       obj: { type: 'rout' },
     },
     {
-      id: 'korsun', date: '1648-05-26', dk: [4, 2.29], ll: [49.42, 31.26], hres: 'win',
+      id: 'korsun', date: '1648-05-26', dk: [4, 3], ll: [49.42, 31.26], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['husaria', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['piech_nm', 39, 22, { ai: 'attack' }]] }] }],
       name: N('Korsuń', 'Korsun', 'Корсунь'),
       brief: N(
         'Hetmani Mikołaj Potocki i Marcin Kalinowski cofają się taborem spod Korsunia. Maksym Krzywonos przekopał drogę w jarze pod Krutą Bałką i obsadził las. Gdy kolumna wejdzie w wąwóz — uderz ze wszystkich stron. Pojmanie hetmana złamie ducha wroga.',
@@ -51,7 +53,8 @@ CAMPAIGNS.push({
       obj: { type: 'rout', limit: 600 },
     },
     {
-      id: 'pilawce', date: '1648-09-23', dk: [4, 4], ll: [49.62, 27.3], hres: 'win',
+      id: 'pilawce', date: '1648-09-23', ec: N('Dominik Zasławski', 'Dominik Zasławski', 'Домінік Заславський'), dk: [4, 3.88], ll: [49.62, 27.3], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['husaria', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['piech_nm', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Piławce', 'Pyliavtsi', 'Пилявці'),
       brief: N(
         'Nad Ikwą stanęło pospolite ruszenie pod trzema regimentarzami — Chmielnicki nazwał ich pogardliwie „Pierzyną, Dzieciną i Łaciną”. Wojsko jest liczne, lecz skłócone i niepewne. Zdobądź groblę i obóz po drugiej stronie rzeki. Mówi się, że lada chwila nadciągną Tatarzy…',

@@ -209,9 +209,10 @@ $('bCamp').onclick = () => show('camps'); $('bEncy').onclick = () => { CUR = nul
 function cs(cp) {
   if (!S.c[cp.id]) S.c[cp.id] = { done: {}, gold: cp.gold0 || 300, reserve: [], train: 0, supply: 0, rid: 0 };
   const st = S.c[cp.id]; if (!Number.isFinite(st.gold)) st.gold = cp.gold0 || 300;   // repair saves whose treasury became NaN/null (units without a price, v2.0.0)
+  for (const id in st.done) if (!st.done[id].won) { S.seen['b_' + id] = 1; delete st.done[id]; }   // old saves: battles skipped after a defeat no longer open the next one
   return st;
 }
-function unlocked(cp, i) { return i === 0 || !!cs(cp).done[cp.battles[i - 1].id]; }
+function unlocked(cp, i) { const done = cs(cp).done; return i === 0 || !!done[cp.battles[i - 1].id] || !!done[cp.battles[i].id]; }   // only a victory opens the next battle; won ones stay replayable
 function dateStr(d) { if (!d) return ''; const [y, m, dd] = d.split('-'); const M = { pl: ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], uk: ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'] }[LANG];
   if (!m) return y; if (!dd) return M[+m - 1].replace(/a$/, 'iec') + ' ' + y; return LANG === 'en' ? `${M[+m - 1]} ${+dd}, ${y}` : `${+dd} ${M[+m - 1]} ${y}`; }
 function starStr(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
@@ -312,13 +313,13 @@ function forceList(list, extra, side) {
 }
 function openBrief(i) {
   if (typeof PU !== 'undefined' && !PU.done) PU.p.then(() => { if (CB === i && CUR) openBrief(i); });
-  const cp = CUR, b = cp.battles[i], st = cs(cp); CB = i; BR_ERA = +b.date.slice(0, 4);
+  const cp = CUR, b = hardSpec(cp.battles[i], S.diff), st = cs(cp); CB = i; BR_ERA = +b.date.slice(0, 4);
   $('brTitle').textContent = `${i + 1}. ${L(b.name)}`; $('brDate').textContent = dateStr(b.date) + (b.place ? ' · ' + L(b.place) : '');
   $('brTxt').innerHTML = `<p>${L(b.brief)}</p>`;
   $('brObj').innerHTML = `<b>${T('objective')}:</b> ${objLabel(b.obj || { type: 'rout' })}` + (b.legend ? `<div style="color:#ff8a70;margin-top:6px">${T('legend')}</div>` : '');
   const res = st.reserve.length ? `<br><i>+ ${T('reserve')}: ${st.reserve.map(r => L(U[r.k].n)).join(', ')}</i>` : '';
   const pr = (b.R || []).filter(r => r.side === 'P').flatMap(r => r.u), er = (b.R || []).filter(r => r.side === 'E').flatMap(r => r.u);
-  $('brForces').innerHTML = `<div><h3>${T('yourForces')}</h3>${forceList(b.P.concat(pr), res, 'P')}</div><div><h3>${T('enemyForces')}</h3>${forceList(b.E.concat(er), '', 'E')}</div>`;
+  $('brForces').innerHTML = `<div><h3>${T('yourForces')}</h3>${forceList(b.P.concat(pr), res, 'P')}</div><div><h3>${T('enemyForces')}</h3>${b.ec ? `<div style="margin:0 0 4px;color:#ffb0a0">★ ${esc(L(b.ec))}</div>` : ''}${forceList(b.E.concat(er), '', 'E')}</div>`;
   show('brief');
 }
 $('brGo').onclick = () => launch();
@@ -335,6 +336,7 @@ $('bwait').onclick = () => { if (B && !B.over && playerControls(B.cur) && !BV.an
 $('bdef').onclick = () => { if (B && !B.over && playerControls(B.cur) && !BV.anim && !BV.evq.length) { BV.pend = null; if (hasTr(B.cur, 'tabor')) actFort(B.cur); else actDefend(B.cur); pullEvents(); hud(true); } };
 $('bauto').onclick = () => { if (B && !B.over) { B.auto = !B.auto; BV.pend = null; hud(true); } };
 $('bret').onclick = () => { if (B && B.cur && hasTr(B.cur, 'lava')) { B.cur.stay = !B.cur.stay; hud(true); } };
+$('bmel').onclick = () => { if (B && !B.over && playerControls(B.cur) && !BV.anim && !BV.evq.length) { BV.mel = melMode(B.cur) ? null : melKey(B.cur); BV.pend = null; hud(true); } };
 $('bmenu').onclick = battleMenu;
 function battleMenu() {
   if (!B || B.over) return;
@@ -359,7 +361,6 @@ function battleEnd(r) {
   const btns = [];
   if (!r.win) {
     btns.push([T('retry'), () => launch()]);
-    if (!prev) btns.push([T('continueAnyway'), () => { st.done[b.id] = { won: false, stars: 0 }; st.gold += 60; save(); toMap(); }]);
     btns.push([T('toMap'), () => toMap()]);
   } else btns.push([T('toMap'), () => toMap()]);
   modal(html, btns, () => { closeModal(); toMap(); });

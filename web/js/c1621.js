@@ -17,7 +17,8 @@ CAMPAIGNS.push({
     'Хотинський мир відновив давні кордони. У Європі казали, що Річ Посполита й козаки зупинили силу, перед якою тремтів увесь континент. Сагайдачний повернувся до Києва тяжко пораненим і помер у квітні 1622 року; козаки ж сподівалися на нагороду й розширення реєстру — а не отримавши її, накопичували кривди, що вибухнуть 1648 року.'),
   battles: [
     {
-      id: 'chocim_koz', date: '1621-09-02', dk: [4, 1.92], ll: [48.52, 26.5], hres: 'win',
+      id: 'chocim_koz', date: '1621-09-02', ec: N('sułtan Osman II', 'Sultan Osman II', 'султан Осман II'), dk: [4, 1.63], ll: [48.52, 26.5], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['sipah', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['janczar', 39, 22, { ai: 'attack' }]] }] }],
       name: N('Obóz kozacki', 'The Cossack Camp', 'Козацький табір'),
       brief: N(
         'Turcy uderzają najpierw na obóz kozacki, który nie zdążył się jeszcze w pełni okopać. Trzymaj wały ogniem piechoty z taboru, nie wychodź w pole przed czasem. Gdy szturm się załamie — możesz kontratakować.',
@@ -35,7 +36,8 @@ CAMPAIGNS.push({
       obj: { type: 'hold', x: 12, y: 13, r: 5, time: 220 },
     },
     {
-      id: 'chocim_wal', date: '1621-09-07', dk: [4, 2.25], ll: [48.53, 26.48], hres: 'win',
+      id: 'chocim_wal', date: '1621-09-07', ec: N('sułtan Osman II', 'Sultan Osman II', 'султан Осман II'), dk: [4, 1.88], ll: [48.53, 26.48], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['sipah', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['janczar', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Przełamanie wału', 'The Breach', 'Прорив валу'),
       brief: N(
         'Turcy atakują wszystkie odcinki naraz i przedarli się przez główny wał. Piechota i Kozacy muszą zatrzymać napór, a Chodkiewicz zbiera husarię do kontrataku. Wytrzymaj — a potem razem z husarią wyrzuć wroga za wały.',
@@ -53,7 +55,8 @@ CAMPAIGNS.push({
       obj: { type: 'rout' },
     },
     {
-      id: 'chocim_noc', date: '1621-09-18', dk: [4, 3.44], ll: [48.5, 26.55], hres: 'win',
+      id: 'chocim_noc', date: '1621-09-18', ec: N('sułtan Osman II', 'Sultan Osman II', 'султан Осман II'), dk: [4, 2.88], ll: [48.5, 26.55], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['sipah', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['janczar', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Nocny wypad', 'Night Raid', 'Нічна вилазка'),
       brief: N(
         'Noc. Kozacy po cichu przeprawiają się ku obozowi tureckiemu nad Dniestrem. Wróg śpi — uderz, zanim się zorganizuje, zagwoźdź działa i wycofaj się z łupem.',

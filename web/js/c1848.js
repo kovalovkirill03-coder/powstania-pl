@@ -16,7 +16,8 @@ CAMPAIGNS.push({
     '9 травня 1848 року в Бардо повстанські загони склали зброю. Мєрославського ув’язнили, а згодом він воював у революціях на Сицилії та в Бадені. Хоча повстання зазнало поразки, великопольські селяни вперше масово стали до боротьби за Польщу — цей досвід дав плоди через 70 років.'),
   battles: [
     {
-      id: 'ksiaz', date: '1848-04-29', dk: [4, 2.81], ll: [52.06, 17.24], hres: 'loss',
+      id: 'ksiaz', date: '1848-04-29', ec: N('płk Brandt', 'Col. Brandt', 'полк. Брандт'), dk: [4, 2.48], ll: [52.06, 17.24], hres: 'loss',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['prus_hus', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['prus_pie19', 39, 22, { ai: 'attack' }]] }] }],
       name: N('Książ', 'Książ', 'Ксьонж'),
       brief: N(
         'Prusacy idą na Książ, gdzie stoi powstańczy oddział złożony głównie z kosynierów. Miasteczko trzeba utrzymać jak najdłużej, by Mierosławski zdążył zebrać siły pod Miłosławiem.',
@@ -33,7 +34,8 @@ CAMPAIGNS.push({
       obj: { type: 'hold', x: 10, y: 12, r: 5, time: 220 },
     },
     {
-      id: 'miloslaw', date: '1848-04-30', dk: [4, 3.31], ll: [52.2, 17.49], hres: 'win',
+      id: 'miloslaw', date: '1848-04-30', ec: N('gen. Blumen', 'Gen. Blumen', 'ген. Блюмен'), dk: [4, 2.25], ll: [52.2, 17.49], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['prus_hus', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['prus_pie19', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Miłosław', 'Miłosław', 'Мілослав'),
       brief: N(
         'Mierosławski ustawił powstańców w Miłosławiu i okolicznych zabudowaniach. Prusacy generała Blumena wchodzą do miasteczka. Gdy ugrzęzną w walce ulicznej, uderz kosynierami i jazdą z flanki.',
@@ -49,7 +51,8 @@ CAMPAIGNS.push({
       obj: { type: 'rout' },
     },
     {
-      id: 'sokolowo', date: '1848-05-02', dk: [2.56, 1.17], ll: [52.32, 17.73], hres: 'win',
+      id: 'sokolowo', date: '1848-05-02', ec: N('gen. Hirschfeld', 'Gen. Hirschfeld', 'ген. Гіршфельд'), dk: [2.56, 1], ll: [52.32, 17.73], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['prus_hus', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['prus_pie19', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Sokołowo', 'Sokołowo', 'Соколово'),
       brief: N(
         'Pod Sokołowem koło Wrześni Prusacy znowu nacierają. Nasze siły są zmęczone, ale ich duch jest wysoki. Odeprzyj atak, a potem przegoń wroga z pola.',

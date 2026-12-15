@@ -16,7 +16,8 @@ CAMPAIGNS.push({
     '8 вересня 1831 року Варшава капітулювала. Рештки армії перейшли до Пруссії, а понад десять тисяч учасників повстання подалися на еміграцію. Конституцію Королівства замінив Органічний статут, університети у Варшаві й Вільні закрили, маєтки повстанців конфіскували. У Варшавській цитаделі, зведеній після повстання, десятиліттями ув’язнювали й страчували польських патріотів.'),
   battles: [
     {
-      id: 'stoczek', date: '1831-02-14', dk: [1.69, 0.89], ll: [51.96, 21.97], hres: 'win',
+      id: 'stoczek', date: '1831-02-14', ec: N('gen. Fiodor Geismar', 'Gen. Fyodor Geismar', 'ген. Федір Ґейсмар'), dk: [1.69, 0.8], ll: [51.96, 21.97], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['ros_drag', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['ros_pie19', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Stoczek', 'Stoczek', 'Сточек'),
       brief: N(
         'Generał Józef Dwernicki z korpusem jazdy wyszedł naprzeciw dywizji generała Geismara. Rosyjscy dragoni idą rozciągnięci w marszu. Uderz jazdą, zanim zdążą się sformować, a artylerią konną rozbij ich baterie.',
@@ -32,7 +33,8 @@ CAMPAIGNS.push({
       obj: { type: 'rout' },
     },
     {
-      id: 'olszynka', date: '1831-02-25', dk: [3.19, 1.31], ll: [52.245, 21.13], hres: 'draw',
+      id: 'olszynka', date: '1831-02-25', ec: N('feldm. Iwan Dybicz', 'Field Marshal Diebitsch', 'фельдм. Іван Дибич'), dk: [3.19, 1.88], ll: [52.245, 21.13], hres: 'draw',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['ros_pie19', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['ros_pie19', 39, 22, { ai: 'attack' }]] }] }],
       name: N('Olszynka Grochowska', 'Olszynka Grochowska', 'Ольшинка Гроховська'),
       brief: N(
         'Armia feldmarszałka Dybicza podchodzi pod Warszawę. Klucz do naszej pozycji to Olszynka — olchowy lasek na przedpolu Pragi. Utrzymaj go do końca czasu. Gdy jazda rosyjska rzuci się na nasze linie, odpowiedz kontratakiem.',
@@ -49,7 +51,8 @@ CAMPAIGNS.push({
       obj: { type: 'hold', x: 17, y: 13, r: 4.5, time: 330 },
     },
     {
-      id: 'iganie', date: '1831-04-10', dk: [2.69, 2.13], ll: [52.14, 22.36], hres: 'win',
+      id: 'iganie', date: '1831-04-10', ec: N('gen. Grigorij Rosen', 'Gen. Grigory Rosen', 'ген. Григорій Розен'), dk: [2.69, 0.8], ll: [52.14, 22.36], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['ros_kozak', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['ros_pie19', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Iganie', 'Iganie', 'Ігане'),
       brief: N(
         'Generał Ignacy Prądzyński prowadzi śmiały manewr na tyły korpusu Rosena. Rosjanie bronią przeprawy przez Muchawkę i grobli w Iganiach. Przejdź most, rozbij baterie i przegoń korpus.',
@@ -65,7 +68,8 @@ CAMPAIGNS.push({
       obj: { type: 'rout' },
     },
     {
-      id: 'wola1831', dk: [1.13, 0.7], legend: true, date: '1831-09-06', ll: [52.235, 20.96], hres: 'loss',
+      id: 'wola1831', dk: [1.13, 0.88], legend: true, date: '1831-09-06', ec: N('feldm. Iwan Paskiewicz', 'Field Marshal Paskevich', 'фельдм. Іван Паскевич'), ll: [52.235, 20.96], hres: 'loss',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['ros_pie19', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['ros_pie19', 39, 22, { ai: 'attack' }]] }] }],
       name: N('Reduta Wolska', 'The Wola Redoubt', 'Вольський редут'),
       brief: N(
         'Armia Paskiewicza szturmuje zachodnie przedpola Warszawy. Generał Józef Sowiński, inwalida z drewnianą nogą, broni reduty przy kościele na Woli. W pobliskiej reducie nr 54 stoi artyleria Juliana Ordona. Utrzymaj szańce jak najdłużej.',

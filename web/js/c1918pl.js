@@ -17,7 +17,7 @@ CAMPAIGNS.push({
     'Перемир’я в Трірі поширило припинення вогню між Антантою й Німеччиною на великопольський фронт. Версальський договір від 28 червня 1919 року передав Польщі майже всю Великопольщу. Великопольська армія чисельністю кілька десятків тисяч вояків увійшла до складу Війська Польського й воювала в польсько-більшовицькій війні.'),
   battles: [
     {
-      id: 'poznan', date: '1918-12-28', dk: [0, 0], ll: [52.41, 16.93], hres: 'win',
+      id: 'poznan', date: '1918-12-28', ec: N('Komendant garnizonu', 'Garrison commander', 'Командир гарнізону'), dk: [0, 0.13], ll: [52.41, 16.93], hres: 'win',
       name: N('Walki w Poznaniu', 'Fighting in Poznań', 'Бої в Познані'),
       brief: N(
         'Po strzałach pod hotelem Bazar powstańcy zajmują kolejne gmachy miasta. Niemcy bronią się w koszarach i na dworcu. Zdobądź Dworzec Główny i utrzymaj go.',
@@ -33,7 +33,8 @@ CAMPAIGNS.push({
       obj: { type: 'capture', x: 28, y: 13, r: 3, hold: 35 },
     },
     {
-      id: 'lawica', date: '1919-01-06', dk: [3.56, 1.88], ll: [52.42, 16.83], hres: 'win',
+      id: 'lawica', date: '1919-01-06', ec: N('komendant Fischer', 'Commandant Fischer', 'комендант Фішер'), dk: [3.56, 0.88], ll: [52.42, 16.83], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['niem18', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['niem18', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Lotnisko Ławica', 'Ławica Airfield', 'Аеродром Лавиця'),
       brief: N(
         'Oddział Andrzeja Kopy otoczył niemieckie lotnisko Ławica. W hangarach stoją dziesiątki samolotów. Ostrzelaj obronę i zajmij hangary, zanim Niemcy zdążą je zniszczyć.',
@@ -49,7 +50,8 @@ CAMPAIGNS.push({
       obj: { type: 'capture', x: 31.5, y: 11.5, r: 3, hold: 30 },
     },
     {
-      id: 'szubin', date: '1919-01-11', dk: [0.63, 0.37], ll: [53.0, 17.74], hres: 'win',
+      id: 'szubin', date: '1919-01-11', ec: N('Dowódca Grenzschutzu', 'Grenzschutz commander', 'Командир Ґренцшуцу'), dk: [0.63, 0], ll: [53.0, 17.74], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['niem18', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['niem18', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Szubin', 'Szubin', 'Шубін'),
       brief: N(
         'Na północnym froncie Grenzschutz próbuje odzyskać inicjatywę. Szubin jest ważnym węzłem dróg nad Notecią. Zdobądź miasto i odeprzyj kontratak.',

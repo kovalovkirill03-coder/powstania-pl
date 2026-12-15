@@ -1,0 +1,95 @@
+CAMPAIGNS.push({
+  id: '1944burza', years: '1944', region: 'PL', flagP: FL_PL, flagE: ['#6a6a6a', '#dddddd'], gold0: 320,
+  recruit: ['ak_strz', 'ak_szt', 'ak_km', 'ak_at'],
+  title: N('Akcja „Burza”', 'Operation Tempest', 'Акція «Буря»'),
+  intro: N(
+    'Front cofa się na zachód przez przedwojenne ziemie polskie. Armia Krajowa ma wychodzić z podziemia, bić cofających się Niemców i witać Armię Czerwoną jako gospodarz. Wołyń, Wilno, Lwów — wszędzie żołnierze walczą ramię w ramię z Sowietami, a kilka dni później ci sami Sowieci ich rozbrajają.',
+    'The front is rolling west across Poland’s pre-war lands. The Home Army is to come out of hiding, strike the retreating Germans and greet the Red Army as host. Volhynia, Wilno, Lwów — everywhere its soldiers fight side by side with the Soviets, and a few days later the same Soviets disarm them.',
+    'Фронт котиться на захід через довоєнні землі Польщі. Армія Крайова має вийти з підпілля, бити відступаючих німців і зустріти Червону армію як господар. Волинь, Вільно, Львів — усюди її вояки б’ються пліч-о-пліч із радянськими військами, а за кілька днів ті самі радянські війська їх роззброюють.'),
+  about: N(
+    '<p>Plan „Burza” zakładał uderzenia Armii Krajowej na tyły cofających się Niemców i ujawnianie się wobec wkraczającej Armii Czerwonej. Miał pokazać światu, że ziemie te należą do Polski, której granic Stalin nie uznawał.</p><p>Akcję zaczęła w styczniu 1944 roku 27. Wołyńska Dywizja Piechoty AK. W lipcu oddziały „Wilka” walczyły o Wilno, a „Janki” o Lwów. Po walkach NKWD aresztowało dowódców, a żołnierzy rozbrajało, zsyłało lub wcielało do wojska Berlinga.</p><p>Wilno i Lwów były miastami wielu narodów, o które toczyły się także spory polsko-litewski i polsko-ukraiński. Ostatnim i największym aktem „Burzy” stało się Powstanie Warszawskie.</p>',
+    '<p>Operation Tempest called for Home Army attacks on the rear of the retreating Germans and for units to reveal themselves to the advancing Red Army. It was to show the world that these lands belonged to Poland, whose borders Stalin did not recognise.</p><p>The 27th Volhynian Infantry Division of the Home Army began it in January 1944. In July the units of “Wilk” fought for Wilno (Vilnius) and those of “Janka” for Lwów (Lviv). After the fighting the NKVD arrested the commanders, and soldiers were disarmed, deported or drafted into Berling’s army.</p><p>Wilno and Lwów were cities of many nations, also contested between Poles and Lithuanians and between Poles and Ukrainians. The last and greatest act of Tempest was the Warsaw Uprising.</p>',
+    '<p>План «Буря» передбачав удари Армії Крайової в тил відступаючих німців і вихід із підпілля назустріч Червоній армії. Він мав показати світові, що ці землі належать Польщі, кордонів якої Сталін не визнавав.</p><p>Акцію в січні 1944 року почала 27-ма Волинська піхотна дивізія АК. У липні загони «Вовка» («Wilk») билися за Вільно, а «Янки» — за Львів. Після боїв НКВС заарештував командирів, а вояків роззброювали, засилали або забирали до війська Берлінґа.</p><p>Вільно й Львів були містами багатьох народів, за які точилися також польсько-литовська й польсько-українська суперечки. Останнім і найбільшим актом «Бурі» стало Варшавське повстання.</p>'),
+  outro: N(
+    '17 lipca 1944 roku Sowieci podstępnie aresztowali „Wilka”, a na przełomie lipca i sierpnia — dowódców ze Lwowa. Mimo to 1 sierpnia Armia Krajowa wydała rozkaz walki w stolicy. Dalszy ciąg tej historii to Powstanie Warszawskie.',
+    'On 17 July 1944 the Soviets arrested “Wilk” by deceit, and at the turn of July and August the commanders from Lwów. Even so, on 1 August the Home Army gave the order to fight in the capital. The rest of this story is the Warsaw Uprising.',
+    '17 липня 1944 року радянська сторона підступно заарештувала «Вовка», а на зламі липня й серпня — командирів зі Львова. Попри це 1 серпня Армія Крайова віддала наказ битися в столиці. Продовження цієї історії — Варшавське повстання.'),
+  battles: [
+    {
+      id: 'mosur', date: '1944-04-21', ec: N('Dowódca niemieckiej obławy', 'German cordon commander', 'Командир німецької облави'), dk: [2.5, 2], ll: [51.2, 24.0], hres: 'draw',
+      hard: [{ R: [{ t: 140, side: 'E', u: [['de_pol', 0, 4, { ai: 'attack' }]] }] }, { R: [{ t: 60, side: 'E', u: [['de_pol', 0, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['de_pol', 0, 22, { ai: 'attack' }]] }] }],
+      name: N('Przebicie z Lasów Mosurskich', 'Breakout from the Mosur Forest', 'Прорив із Мосурських лісів'),
+      brief: N(
+        'Dywizja jest okrążona w lasach, a jej dowódca „Oliwa” poległ. Na jedynej drodze wyjścia leży linia kolejowa, po której krąży pociąg pancerny. Przeprowadź ludzi przez tory.',
+        'The division is encircled in the forests and its commander, “Oliwa”, has fallen. The only way out crosses a railway line patrolled by an armoured train. Get your men across the tracks.',
+        'Дивізія оточена в лісах, а її командир «Оліва» поліг. Єдиний шлях назовні перетинає залізниця, якою курсує бронепоїзд. Проведи людей через колію.'),
+      hist: N(
+        'Dowódca 27. Dywizji Jan Wojciech Kiwerski „Oliwa” zginął 18 kwietnia 1944 roku. W następnych dniach major Jan Szatowski wyprowadził z okrążenia około 3 tysięcy żołnierzy, ponosząc ciężkie straty. Część oddziałów przeszła później Bug i walczyła na Lubelszczyźnie, gdzie w lipcu rozbroili je Sowieci.',
+        'The commander of the 27th Division, Jan Wojciech Kiwerski “Oliwa”, was killed on 18 April 1944. In the following days Major Jan Szatowski led about 3,000 soldiers out of the encirclement with heavy losses. Some units later crossed the Bug and fought in the Lublin region, where the Soviets disarmed them in July.',
+        'Командир 27-ї дивізії Ян Войцех Ківерський «Оліва» загинув 18 квітня 1944 року. У наступні дні майор Ян Шатовський вивів з оточення близько 3 тисяч вояків, зазнавши тяжких втрат. Частина загонів згодом перейшла Буг і воювала на Люблінщині, де в липні їх роззброїли радянські війська.'),
+      map: { w: 40, h: 26, seed: 1944, f: [['forest', 8, 8, 6], ['forest', 10, 18, 6], ['forest', 34, 8, 5], ['forest', 34, 19, 5], ['swamp', 19, 4, 3], ['swamp', 19, 22, 3], ['rail', [[25, 0], [25, 26]]], ['road', [[0, 13], [40, 13]]]] },
+      home: 'w',
+      P: [['ak_strz', 8, 9], ['ak_strz', 8, 13], ['ak_strz', 8, 17], ['ak_szt', 11, 13], ['ak_km', 10, 10], ['ak_at', 10, 16], ['cmd', 6, 13, { name: N('mjr Jan Szatowski', 'Maj. Jan Szatowski', 'майор Ян Шатовський') }]],
+      E: [['de_pol', 22, 9, { ai: 'hold' }], ['de_gren', 23, 17, { ai: 'hold' }], ['de_mg', 24, 13, { ai: 'hold' }]],
+      R: [{ t: 100, side: 'E', msg: N('Na torach pojawia się pociąg pancerny!', 'An armoured train appears on the tracks!', 'На колії з’являється бронепоїзд!'), u: [['de_poc', 25, 1, { ai: 'attack' }]] }],
+      obj: { type: 'escape', edge: 'e', min: .4 },
+    },
+    {
+      id: 'wilno1944', date: '1944-07-07', ec: N('gen. Reiner Stahel', 'Gen. Reiner Stahel', 'ген. Райнер Штагель'), dk: [1, 1.3], ll: [54.687, 25.28], hres: 'draw',
+      hard: [{ R: [{ t: 140, side: 'E', u: [['de_gren', 0, 4, { ai: 'attack' }]] }], limit: 480 }, { R: [{ t: 60, side: 'E', u: [['de_gren', 0, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['de_gren', 0, 22, { ai: 'attack' }]] }], limit: 480 }],
+      name: N('Ostra Brama', 'Gate of Dawn', 'Гостра Брама'),
+      brief: N(
+        'Front zbliża się szybciej, niż zakładano, i „Wilk” przyspiesza atak o dobę. Część brygad jeszcze nie doszła, a Niemcy siedzą w bunkrach na przedpolu. Przełam pozycję i zdobądź przedmieście.',
+        'The front is approaching faster than expected, and “Wilk” brings the attack forward by a day. Some brigades have not arrived yet, and the Germans sit in bunkers on the approaches. Break the line and take the suburb.',
+        'Фронт наближається швидше, ніж гадали, і «Вовк» пришвидшує напад на добу. Частина бригад ще не підійшла, а німці сидять у бункерах на підступах. Прорви позицію й захопи передмістя.'),
+      hist: N(
+        'W nocy z 6 na 7 lipca 1944 roku oddziały AK uderzyły na umocnione Wilno od wschodu i utknęły pod silnym ogniem. Dalej walczyły już wspólnie z Armią Czerwoną. 13 lipca miasto było wolne od Niemców, a na wieży Giedymina na krótko zawisła polska flaga. 17 lipca Sowieci aresztowali „Wilka”.',
+        'On the night of 6–7 July 1944 Home Army units attacked fortified Wilno from the east and were stopped by heavy fire. They went on fighting together with the Red Army. On 13 July the city was free of Germans, and a Polish flag briefly flew from Gediminas’ Tower. On 17 July the Soviets arrested “Wilk”.',
+        'У ніч із 6 на 7 липня 1944 року загони АК ударили на укріплене Вільно зі сходу й зупинилися під сильним вогнем. Далі вони билися вже разом із Червоною армією. 13 липня місто було вільне від німців, і на вежі Ґедиміна ненадовго з’явився польський прапор. 17 липня радянська сторона заарештувала «Вовка».'),
+      map: { w: 40, h: 26, seed: 1945, f: [['town', 0, 3, 12, 23, .15, 5, 4], ['trench', [[16, 4], [15, 12], [16, 21]]], ['hill', 20, 7, 2], ['field', 25, 17, 5], ['forest', 34, 5, 5], ['forest', 34, 21, 5], ['road', [[0, 13], [40, 13]]]] },
+      home: 'e',
+      P: [['ak_strz', 30, 8], ['ak_strz', 30, 13], ['ak_strz', 30, 18], ['ak_szt', 28, 15], ['ak_km', 31, 10], ['ak_at', 31, 16], ['cmd', 34, 13, { name: N('Aleksander Krzyżanowski „Wilk”', 'Aleksander Krzyżanowski “Wilk”', 'Александер Кшижановський «Вовк»') }]],
+      E: [['de_gren', 15, 8, { ai: 'hold' }], ['de_gren', 15, 17, { ai: 'hold' }], ['de_mg', 14, 13, { ai: 'hold' }]],
+      R: [{ t: 80, side: 'P', msg: N('Nadeszła spóźniona brygada!', 'A delayed brigade has arrived!', 'Надійшла запізніла бригада!'), u: [['ak_strz', 39, 7], ['ak_szt', 39, 19]] }, { t: 120, side: 'E', u: [['de_pol', 0, 13, { ai: 'attack' }]] }],
+      obj: { type: 'capture', x: 12, y: 13, r: 4, hold: 45 },
+    },
+    {
+      id: 'krawczuny', date: '1944-07-13', ec: N('gen. Reiner Stahel', 'Gen. Reiner Stahel', 'ген. Райнер Штагель'), dk: [3.25, 1.75], ll: [54.76, 25.13], hres: 'draw',
+      hard: [{ R: [{ t: 140, side: 'E', u: [['de_gren', 39, 4, { ai: 'attack' }]] }], limit: 480 }, { R: [{ t: 60, side: 'E', u: [['de_gren', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['de_gren', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
+      name: N('Krawczuny', 'Krawczuny', 'Кравчуни'),
+      brief: N(
+        'Resztki garnizonu wileńskiego przedzierają się na zachód. Pod Krawczunami stoi im na drodze zgrupowanie majora Potockiego. Zatrzymaj kolumnę Stahela.',
+        'What is left of the Wilno garrison is forcing its way west. At Krawczuny Major Potocki’s group stands in its path. Stop Stahel’s column.',
+        'Рештки віленського гарнізону пробиваються на захід. Під Кравчунами на їхньому шляху стоїть угруповання майора Потоцького. Зупини колону Штагеля.'),
+      hist: N(
+        '13 lipca 1944 roku pod Krawczunami i Nowosiółkami zgrupowanie Mieczysława Potockiego „Węgielnego” stoczyło największą bitwę operacji „Ostra Brama”. Niemcy ponieśli duże straty, choć części z nich, w tym Stahelowi, udało się przebić. Kilka tygodni później Stahel trafił do Warszawy, gdzie zastało go powstanie.',
+        'On 13 July 1944 near Krawczuny and Nowosiółki the group of Mieczysław Potocki “Węgielny” fought the largest battle of Operation Gate of Dawn. The Germans suffered heavy losses, though some of them, Stahel included, broke through. A few weeks later Stahel was posted to Warsaw, where the uprising caught him.',
+        '13 липня 1944 року під Кравчунами й Новосілками угруповання Мечислава Потоцького «Венґельного» провело найбільший бій операції «Гостра Брама». Німці зазнали великих втрат, хоча частині з них, зокрема Штагелю, вдалося прорватися. За кілька тижнів Штагеля перевели до Варшави, де його застало повстання.'),
+      map: { w: 40, h: 26, seed: 1946, f: [['river', [[0, 23], [20, 24], [40, 22]], 2], ['forest', 8, 4, 5], ['forest', 7, 18, 4], ['village', 14, 12, 3, .45], ['field', 25, 12, 7], ['hill', 18, 18, 2], ['forest', 35, 4, 4], ['road', [[0, 13], [40, 13]]]] },
+      home: 'w',
+      P: [['ak_strz', 12, 8], ['ak_strz', 13, 13], ['ak_strz', 12, 18], ['ak_szt', 9, 13], ['ak_km', 11, 11], ['ak_at', 10, 15], ['cmd', 7, 13, { name: N('mjr Mieczysław Potocki „Węgielny”', 'Maj. Mieczysław Potocki “Węgielny”', 'майор Мечислав Потоцький «Венґельний»') }]],
+      E: [['de_gren', 27, 9, { ai: 'attack' }], ['de_gren', 27, 16, { ai: 'attack' }], ['de_pol', 31, 12, { ai: 'attack' }], ['de_mg', 33, 14, { ai: 'attack' }]],
+      R: [{ t: 100, side: 'E', u: [['de_gren', 39, 13, { ai: 'attack' }]] }],
+      obj: { type: 'rout' },
+    },
+    {
+      id: 'lwow1944', date: '1944-07-23', ec: N('Dowódca niemieckiego garnizonu', 'German garrison commander', 'Командир німецького гарнізону'), dk: [2.5, 1.52], ll: [49.84, 24.03], hres: 'win',
+      hard: [{ R: [{ t: 140, side: 'E', u: [['de_gren', 39, 4, { ai: 'attack' }]] }], limit: 480 }, { R: [{ t: 60, side: 'E', u: [['de_gren', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['de_gren', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
+      name: N('Lwów', 'Lwów (Lviv)', 'Львів'),
+      brief: N(
+        'Sowieckie czołgi weszły na przedmieścia, ale brakuje im piechoty. Żołnierze pułkownika Filipkowskiego prowadzą je przez miasto i oczyszczają dom po domu. Zdobądź śródmieście.',
+        'Soviet tanks have entered the suburbs but lack infantry. Colonel Filipkowski’s soldiers guide them through the city and clear it house by house. Take the city centre.',
+        'Радянські танки ввійшли на передмістя, але їм бракує піхоти. Вояки полковника Філіпковського ведуть їх містом і очищують дім за домом. Захопи середмістя.'),
+      hist: N(
+        'Od 22 do 27 lipca 1944 roku oddziały AK walczyły we Lwowie obok Armii Czerwonej i zajęły znaczną część śródmieścia. Zaraz po walkach, 28 lipca, Sowieci nakazali im złożyć broń. Pułkownika Władysława Filipkowskiego „Jankę” i jego oficerów aresztowano i wywieziono do obozów w głębi ZSRR.',
+        'From 22 to 27 July 1944 Home Army units fought in Lwów alongside the Red Army and took a large part of the city centre. Right after the fighting, on 28 July, the Soviets ordered them to lay down their arms. Colonel Władysław Filipkowski “Janka” and his officers were arrested and taken to camps deep in the USSR.',
+        'Від 22 до 27 липня 1944 року загони АК билися у Львові поруч із Червоною армією й зайняли значну частину середмістя. Одразу після боїв, 28 липня, радянська сторона наказала їм скласти зброю. Полковника Владислава Філіпковського «Янку» та його офіцерів заарештували й вивезли до таборів углиб СРСР.'),
+      map: { w: 40, h: 26, seed: 1947, urban: true, f: [['town', 8, 2, 36, 24, .12, 6, 5], ['rect', 25, 10, 29, 15, 't'], ['street', [[0, 12], [40, 12]], 2], ['street', [[20, 0], [20, 26]], 1], ['hill', 4, 4, 3]] },
+      home: 'w',
+      P: [['ak_strz', 5, 9], ['ak_strz', 5, 16], ['ak_szt', 8, 12], ['ak_szt', 7, 18], ['ak_km', 4, 12], ['ak_at', 5, 13], ['cmd', 2, 13, { name: N('płk Władysław Filipkowski „Janka”', 'Col. Władysław Filipkowski “Janka”', 'полк. Владислав Філіпковський «Янка»') }]],
+      E: [['de_gren', 20, 9, { ai: 'hold' }], ['de_pol', 20, 17, { ai: 'hold' }], ['de_mg', 26, 12, { ai: 'hold' }], ['de_gren', 29, 14, { ai: 'defend' }]],
+      R: [{ t: 110, side: 'E', u: [['de_tank', 39, 12, { ai: 'attack' }]] }],
+      obj: { type: 'capture', x: 27, y: 12, r: 4, hold: 45 },
+    },
+  ],
+});

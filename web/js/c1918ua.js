@@ -17,7 +17,8 @@ CAMPAIGNS.push({
     'Директорія взяла владу в Києві, а 22 січня 1919 року проголосили Акт Злуки УНР із Західноукраїнською Народною Республікою. Проте незалежність тривала недовго: уже в лютому 1919 року більшовики зайняли Київ. Довга війна за Україну завершилася 1921 року її поділом між Польщею та Радянською Росією.'),
   battles: [
     {
-      id: 'bilacerkwa', date: '1918-11-15', dk: [4, 3.38], ll: [49.8, 30.11], hres: 'win',
+      id: 'bilacerkwa', date: '1918-11-15', ec: N('Dowódca załogi hetmańskiej', 'Hetman’s garrison commander', 'Командир гетьманської залоги'), dk: [4, 1.75], ll: [49.8, 30.11], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['serdiuk', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['serdiuk', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Biała Cerkiew', 'Bila Tserkva', 'Біла Церква'),
       brief: N(
         'Dyrektoriat ogłosił powstanie w Białej Cerkwi, gdzie stacjonują Strzelcy Siczowi. Hetmańska załoga trzyma dworzec kolejowy. Zajmij dworzec, zanim z Kijowa przyjdą posiłki.',
@@ -34,7 +35,8 @@ CAMPAIGNS.push({
       obj: { type: 'capture', x: 27, y: 13, r: 3, hold: 30 },
     },
     {
-      id: 'motowilowka', date: '1918-11-18', dk: [1.31, 0.8], ll: [50.17, 30.08], hres: 'win',
+      id: 'motowilowka', date: '1918-11-18', ec: N('kn. Światopełk-Mirski', 'Prince Sviatopolk-Mirsky', 'кн. Святополк-Мирський'), dk: [1.31, 0.75], ll: [50.17, 30.08], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['hetm_ofic', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['hetm_ofic', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Motowiłówka', 'Motovilivka', 'Мотовилівка'),
       brief: N(
         'Hetman wysłał przeciw nam pociągiem pancernym drużyny oficerskie i Serdiuków. Zajęliśmy pozycje przy stacji Motowiłówka. Rozbij desant, a pociąg zatrzymaj ogniem dział.',
@@ -50,7 +52,8 @@ CAMPAIGNS.push({
       obj: { type: 'rout' },
     },
     {
-      id: 'kijow1918', date: '1918-12-14', dk: [2.16, 1.22], ll: [50.45, 30.52], hres: 'win',
+      id: 'kijow1918', date: '1918-12-14', ec: N('gen. Aleksandr Dołgorukow', 'Gen. Alexander Dolgorukov', 'ген. Олександр Долгоруков'), dk: [2.16, 1], ll: [50.45, 30.52], hres: 'win',
+      hard: [null, { R: [{ t: 60, side: 'E', u: [['hetm_ofic', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['hetm_ofic', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
       name: N('Kijów', 'Kyiv', 'Київ'),
       brief: N(
         'Wojska Dyrektoriatu otoczyły Kijów. Ostatni obrońcy hetmana — oficerskie drużyny — trzymają się w centrum miasta. Niemiecki garnizon zachowuje neutralność. Zajmij centrum.',

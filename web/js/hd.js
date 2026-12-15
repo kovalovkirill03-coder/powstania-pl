@@ -157,10 +157,11 @@ function paintTerrainHD() {
 
 // ================= Painted units (img/u/): sprite per unit key, procedural animation =================
 const PU_ALIAS = { koz_nadw: 'kozak_pie', reg_koz: 'kozak_pie', czeka: 'czerw', niem_km18: 'maxim', km: 'maxim', ua_km: 'maxim', hetm_km: 'maxim',
-  czerw_km: 'maxim', nkvd_km: 'maxim', de_mg: 'mg42', upa_km: 'upa', art18: 'art20', niem_art18: 'art20', hetm_poc: 'pociag', hetm_art: 'ua_art' };
+  czerw_km: 'maxim', nkvd_km: 'maxim', de_mg: 'mg42', upa_km: 'upa', art18: 'art20', niem_art18: 'art20', hetm_poc: 'pociag', hetm_art: 'ua_art',
+  karp_km: 'maxim', czes_km: 'maxim', wegr_km: 'maxim', wegr_art: 'art20', de_poc: 'pociag' };
 const PU_NO = new Set();   // keys with no period-correct painting (pixel sprite fallback)
 const PU = { img: {}, done: false };
-const PU_ALL = ['de_mortar', 'sow_art', 'ua_art', 'samolot', 'ak_at','ak_km','ak_strz','ak_szt','art17','art18c','art19','art20','bialy_kaw','bialy','cmd_de19','cmd_de44','cmd_koz','cmd_mos','cmd_ofic20','cmd_pl17','cmd_red','cmd_ros','cmd_tur','czern','czerw_kaw','czerw','de_gren','de_pol','de_ss','de_tank','dragon','gen1831','hajdamak','hetm_ofic','husaria','janczar','jazda63','konfed','kosy','kozak_jaz','kozak_pie','koz_konni','krakusi','maxim','mg42','mieszczanie','milicja','mos_jaz','niem18','nkvd','ofic1794','panc_auto','pancerni','pantera','piech_nm','pociag','pol_pie19','pol_pie20','pol_pie','pow18','pow_sl','powst63','pow_ua','prus_hus','prus_pie19','prus_pie','ros_drag','ros_gwar','ros_kozak','ros_pie19','ros_pie63','ros_pie','ros_strz','serdiuk','sicz','sipah','sow_panc','strzelcy','strzelec_mos','taczanka','tatar','ulani','unr_pie','upa_at','upa','zuawi'];
+const PU_ALL = ['aus_pie', 'chlopi46', 'cmd_aus', 'cmd_fr', 'cmd_wegr', 'czes_pie', 'gorale', 'karp_sicz', 'karp_uczn', 'konf_pie', 'straz46', 'wegr_pie', 'de_mortar', 'sow_art', 'ua_art', 'samolot', 'ak_at','ak_km','ak_strz','ak_szt','art17','art18c','art19','art20','bialy_kaw','bialy','cmd_de19','cmd_de44','cmd_koz','cmd_mos','cmd_ofic20','cmd_pl17','cmd_red','cmd_ros','cmd_tur','czern','czerw_kaw','czerw','de_gren','de_pol','de_ss','de_tank','dragon','gen1831','hajdamak','hetm_ofic','husaria','janczar','jazda63','konfed','kosy','kozak_jaz','kozak_pie','koz_konni','krakusi','maxim','mg42','mieszczanie','milicja','mos_jaz','niem18','nkvd','ofic1794','panc_auto','pancerni','pantera','piech_nm','pociag','pol_pie19','pol_pie20','pol_pie','pow18','pow_sl','powst63','pow_ua','prus_hus','prus_pie19','prus_pie','ros_drag','ros_gwar','ros_kozak','ros_pie19','ros_pie63','ros_pie','ros_strz','serdiuk','sicz','sipah','sow_panc','strzelcy','strzelec_mos','taczanka','tatar','ulani','unr_pie','upa_at','upa','zuawi'];
 PU.p = Promise.all(PU_ALL.map(n => new Promise(res => { const m = new Image(); m.onload = m.onerror = () => res(); m.src = `img/u/${n}.png`; PU.img[n] = m; }))).then(() => { PU.done = true; });
 function puName(u, era) {
   const k = u.k; if (PU_NO.has(k)) return null;
@@ -174,19 +175,24 @@ function puName(u, era) {
 function puHero(side, era, name) {
   const cid = typeof CUR !== 'undefined' && CUR ? CUR.id : '', nm = JSON.stringify(name || '');
   if (side === 'P') {
-    if (era < 1700) return cid === '1648' || cid === '1659' || /Saha|Сагай/.test(nm) ? 'cmd_koz' : 'cmd_pl17';
+    if (era < 1700) return cid === '1596' || cid === '1648' || cid === '1659' || /Saha|Сагай/.test(nm) ? 'cmd_koz' : 'cmd_pl17';
+    if (cid === '1770') return /Dumouriez|Choisy/.test(nm) ? 'cmd_fr' : 'cmd_pl17';   // Dumouriez, Choisy: French officers
     if (era < 1780) return 'cmd_koz';
     if (era < 1840) return 'gen1831';
     if (era < 1900) return 'jazda63';
     if (cid === '1943upa') return 'upa';
+    if (cid === '1939ku') return 'karp_sicz';
     if (/ua|unr/.test(cid)) return 'koz_konni';
     return 'cmd_ofic20';
   }
-  if (era < 1700) return cid === '1648' ? 'cmd_pl17' : cid === '1659' ? 'cmd_mos' : 'cmd_tur';
+  if (era < 1700) return cid === '1596' || cid === '1648' ? 'cmd_pl17' : cid === '1659' ? 'cmd_mos' : 'cmd_tur';
   if (era < 1840) return 'cmd_ros';
+  if (cid === '1846') return typeof B !== 'undefined' && B && B.spec.id === 'chocholow' ? 'straz46' : 'cmd_aus';
   if (era < 1860) return 'cmd_de19';
+  if (cid === '1939ku') return typeof B !== 'undefined' && B && B.spec.id === 'chust1939' ? 'czes_pie' : 'cmd_wegr';
   if (era < 1900) return 'cmd_ros';
-  if (era < 1940) return /ua|unr/.test(cid) ? 'cmd_red' : 'cmd_de19';
+  if (era < 1940) return cid === '1918ua' || typeof B !== 'undefined' && B && B.spec.id === 'zasadzka1919' ? 'bialy_kaw' : /ua|unr/.test(cid) ? 'cmd_red' : 'cmd_de19';
+  if (cid === '1943upa' && typeof B !== 'undefined' && B && B.spec.id !== 'kolki') return 'nkvd';
   return 'cmd_de44';
 }
 function puImg(n) {
@@ -255,7 +261,7 @@ function drawHeroes(g, W, H, now) {
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(0, -2, w * .38, h * .04, 0, 0, 7); g.fill();
     g.drawImage(im, -w / 2, -h + breathe, w, h - breathe);
     g.restore();
-    const nm = cmd ? uname(cmd) : '';
+    const nm = cmd ? uname(cmd) : side === 'E' && B.spec.ec ? L(B.spec.ec) : '';
     if (nm) { const fs = Math.max(10, Math.round(h * .075)); g.font = `bold ${fs}px Georgia,serif`; g.textAlign = left ? 'left' : 'right';
       g.lineWidth = 3; g.strokeStyle = '#1a0e04'; g.strokeText(nm, left ? 8 : W - 8, top + h + fs + 2); g.fillStyle = dead ? '#a09080' : side === 'P' ? '#f6dc8a' : '#ffb0a0'; g.fillText(nm, left ? 8 : W - 8, top + h + fs + 2); g.textAlign = 'left'; }
   }

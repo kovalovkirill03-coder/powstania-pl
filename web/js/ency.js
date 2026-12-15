@@ -1,19 +1,5 @@
 ENCY.push(
   {
-    id: 'nalewajko', title: N('Powstanie Nalewajki (1594–1596)', 'Nalyvaiko Uprising (1594–1596)', 'Повстання Наливайка (1594–1596)'),
-    text: N(
-      '<p>Jedno z pierwszych wielkich powstań kozackich. Prowadzili je Seweryn Nalewajko i hetman Hryhorij Łoboda. Kozacy i chłopi opanowali znaczną część Wołynia, Podola i Białorusi. W 1596 roku wojska hetmana Stanisława Żółkiewskiego otoczyły powstańców w obozie nad Sołonicą pod Łubniami; po kapitulacji Nalewajko został wydany i stracony w Warszawie. Powstanie przypadło na czas unii brzeskiej i zaostrzyło konflikt religijny na Rusi.</p>',
-      '<p>One of the first great Cossack uprisings, led by Severyn Nalyvaiko and Hetman Hryhoriy Loboda. Cossacks and peasants took control of much of Volhynia, Podolia and Belarus. In 1596 Hetman Stanisław Żółkiewski’s troops surrounded the insurgents in their camp on the Solonytsia near Lubny; after the surrender Nalyvaiko was handed over and executed in Warsaw. The uprising coincided with the Union of Brest and sharpened religious conflict in Ruthenia.</p>',
-      '<p>Одне з перших великих козацьких повстань, яке очолили Северин Наливайко й гетьман Григорій Лобода. Козаки й селяни опанували значну частину Волині, Поділля й Білорусі. 1596 року війська гетьмана Станіслава Жолкевського оточили повстанців у таборі над Солоницею під Лубнами; після капітуляції Наливайка видали й стратили у Варшаві. Повстання припало на час Берестейської унії й загострило релігійний конфлікт на Русі.</p>')
-  },
-  {
-    id: 'krakow1846', title: N('Powstanie krakowskie i rabacja galicyjska (1846)', 'Kraków Uprising and the Galician Slaughter (1846)', 'Краківське повстання й галицька різанина (1846)'),
-    text: N(
-      '<p>W lutym 1846 roku w Wolnym Mieście Krakowie wybuchło powstanie pod hasłami wolności narodowej i uwłaszczenia chłopów; dyktatorem ogłosił się Jan Tyssowski, a Edward Dembowski prowadził procesję do Podgórza, gdzie zginął. Jednocześnie w zachodniej Galicji chłopi, podburzani przez austriackich urzędników, wymordowali ponad tysiąc szlachciców — tzw. rabacja, z przywódcą Jakubem Szelą. Po upadku powstania Kraków włączono do Austrii.</p>',
-      '<p>In February 1846 an uprising broke out in the Free City of Kraków under slogans of national freedom and land for the peasants; Jan Tyssowski proclaimed himself dictator, and Edward Dembowski led a procession to Podgórze, where he was killed. At the same time in western Galicia peasants, incited by Austrian officials, killed over a thousand nobles — the so-called Galician Slaughter, led by Jakub Szela. After the uprising failed, Kraków was annexed by Austria.</p>',
-      '<p>У лютому 1846 року у Вільному місті Кракові спалахнуло повстання під гаслами національної свободи й наділення селян землею; диктатором проголосив себе Ян Тиссовський, а Едвард Дембовський повів процесію до Подґужа, де загинув. Водночас у Західній Галичині селяни, підбурювані австрійськими урядовцями, вбили понад тисячу шляхтичів — так звана галицька різанина на чолі з Якубом Шелею. Після поразки повстання Краків приєднали до Австрії.</p>')
-  },
-  {
     id: 'getto1943', title: N('Powstanie w getcie warszawskim (1943)', 'Warsaw Ghetto Uprising (1943)', 'Повстання у Варшавському гетто (1943)'),
     text: N(
       '<p>19 kwietnia 1943 roku, gdy Niemcy przystąpili do ostatecznej likwidacji getta, bojownicy Żydowskiej Organizacji Bojowej pod dowództwem Mordechaja Anielewicza oraz Żydowskiego Związku Wojskowego podjęli walkę. Kilkuset słabo uzbrojonych powstańców przez blisko miesiąc stawiało opór oddziałom SS Jürgena Stroopa. Niemcy palili getto dom po domu. 16 maja Stroop wysadził Wielką Synagogę na Tłomackiem i ogłosił koniec akcji. Było to pierwsze miejskie powstanie w okupowanej Europie. Pomocy próbowały udzielać niektóre oddziały AK i Gwardii Ludowej.</p>',

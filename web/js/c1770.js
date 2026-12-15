@@ -1,0 +1,95 @@
+CAMPAIGNS.push({
+  id: '1770', years: '1768–1772', region: 'PL', flagP: ['#ffffff', '#cc2222'], flagE: ['#ffffff', '#2255aa', '#cc2222'], gold0: 320,
+  recruit: ['konfed', 'konf_pie', 'dragon', 'pol_art'],
+  title: N('Konfederacja barska', 'Bar Confederation', 'Барська конфедерація'),
+  intro: N(
+    '29 lutego 1768 roku szlachta zebrana w Barze na Podolu zawiązuje konfederację w obronie wiary i wolności — przeciw królowi Stanisławowi Augustowi i rosyjskim wojskom, które dyktują Polsce prawa. Nie ma regularnej armii ani jednego wodza. Ma za to jazdę, kilka twierdz i Kazimierza Pułaskiego.',
+    'On 29 February 1768 nobles gathered at Bar in Podolia form a confederation in defence of faith and liberty — against King Stanisław August and the Russian troops dictating laws to Poland. They have no regular army and no single leader. But they do have cavalry, a few fortresses and Casimir Pulaski.',
+    '29 лютого 1768 року шляхта, зібрана в Барі на Поділлі, укладає конфедерацію на захист віри та вольності — проти короля Станіслава Августа й російських військ, які диктують Польщі закони. Немає ні регулярної армії, ні єдиного вождя. Зате є кіннота, кілька фортець і Казимир Пуласький.'),
+  about: N(
+    '<p>Konfederacja barska (1768–1772) bywa nazywana pierwszym polskim powstaniem narodowym. Broniła niepodległości, ale też dawnych przywilejów szlachty i panującej pozycji katolicyzmu; sprzeciwiała się równouprawnieniu innowierców. Na Ukrainie Prawobrzeżnej odpowiedzią na jej przemoc była koliszczyzna.</p><p>Konfederatów wspierała Francja, przysyłając pieniądze i oficerów, m.in. Dumourieza i Choisy’ego. Punktami oporu były Jasna Góra, Lanckorona i Tyniec. Po stronie rosyjskiej walczył Aleksandr Suworow.</p><p>Klęska konfederacji zbiegła się z I rozbiorem Polski w 1772 roku. Tysiące jeńców zesłano w głąb Rosji. Pułaski wyemigrował i zginął w 1779 roku w walce o niepodległość Stanów Zjednoczonych.</p>',
+    '<p>The Bar Confederation (1768–1772) is sometimes called the first Polish national uprising. It defended independence, but also the old privileges of the nobility and the dominant position of Catholicism; it opposed equal rights for other denominations. In Right-Bank Ukraine its violence was answered by the Koliivshchyna uprising.</p><p>France supported the Confederates with money and officers, among them Dumouriez and Choisy. The centres of resistance were Jasna Góra, Lanckorona and Tyniec. Alexander Suvorov fought on the Russian side.</p><p>The Confederation’s defeat coincided with the First Partition of Poland in 1772. Thousands of prisoners were deported deep into Russia. Pulaski emigrated and died in 1779 fighting for the independence of the United States.</p>',
+    '<p>Барську конфедерацію (1768–1772) інколи називають першим польським національним повстанням. Вона боронила незалежність, але також давні привілеї шляхти й панівне становище католицизму; виступала проти рівноправності іновірців. На Правобережжі у відповідь на її насильство спалахнула Коліївщина.</p><p>Конфедератів підтримувала Франція, надсилаючи гроші й офіцерів, зокрема Дюмур’є та Шуазі. Осередками опору були Ясна Гора, Лянцкорона й Тинець. На російському боці воював Олександр Суворов.</p><p>Поразка конфедерації збіглася з першим поділом Польщі 1772 року. Тисячі полонених заслали вглиб Росії. Пуласький емігрував і загинув 1779 року в боротьбі за незалежність Сполучених Штатів.</p>'),
+  outro: N(
+    'Latem 1772 roku skapitulowały ostatnie twierdze, w sierpniu Jasna Góra. W tym samym miesiącu Rosja, Prusy i Austria podpisały traktat rozbiorowy. Konfederaci przegrali, lecz ich pieśni i legenda przetrwały aż do romantyzmu i kolejnych powstań.',
+    'In the summer of 1772 the last fortresses surrendered, Jasna Góra in August. That same month Russia, Prussia and Austria signed the partition treaty. The Confederates lost, but their songs and legend lived on into Romanticism and the later uprisings.',
+    'Улітку 1772 року капітулювали останні фортеці, у серпні — Ясна Гора. Того ж місяця Росія, Пруссія й Австрія підписали договір про поділ. Конфедерати програли, але їхні пісні й легенда дожили до романтизму та наступних повстань.'),
+  battles: [
+    {
+      id: 'jasnagora', date: '1770-12-31', ec: N('Iwan Drewicz', 'Ivan Drewitz', 'Іван Древіц'), dk: [4.9, 1.89], ll: [50.812, 19.097], hres: 'win',
+      hard: [{ R: [{ t: 140, side: 'E', u: [['ros_pie', 39, 4, { ai: 'attack' }]] }] }, { R: [{ t: 60, side: 'E', u: [['ros_kozak', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['ros_pie', 39, 22, { ai: 'attack' }]] }] }],
+      name: N('Obrona Jasnej Góry', 'Defence of Jasna Góra', 'Оборона Ясної Гори'),
+      brief: N(
+        'Drewicz podszedł pod klasztor w ostatni dzień roku. Pułaski zamknął się w twierdzy z konfederatami i kilkunastoma działami. Utrzymaj bastiony, aż mróz i straty zmuszą Rosjan do odwrotu.',
+        'Drewitz has reached the monastery on the last day of the year. Pulaski has shut himself in the fortress with the Confederates and a number of guns. Hold the bastions until frost and losses force the Russians to retreat.',
+        'Древіц підійшов до монастиря в останній день року. Пуласький замкнувся у фортеці з конфедератами й гарматами. Утримай бастіони, доки мороз і втрати не змусять росіян відступити.'),
+      hist: N(
+        'Pułaski opanował Jasną Górę we wrześniu 1770 roku. Na przełomie roku Drewicz ostrzeliwał twierdzę i próbował szturmu, a załoga odpowiadała wypadami. W połowie stycznia 1771 roku Rosjanie zwinęli oblężenie. Wieść o obronie obiegła całą Europę.',
+        'Pulaski took control of Jasna Góra in September 1770. At the turn of the year Drewitz bombarded the fortress and tried to storm it, and the garrison answered with sorties. In mid-January 1771 the Russians lifted the siege. News of the defence went round all Europe.',
+        'Пуласький опанував Ясну Гору у вересні 1770 року. На зламі року Древіц обстрілював фортецю й пробував узяти її штурмом, а залога відповідала вилазками. У середині січня 1771 року росіяни зняли облогу. Звістка про оборону облетіла всю Європу.'),
+      map: { w: 40, h: 26, seed: 1770, winter: true, f: [['hill', 9, 13, 6], ['fort', 5, 8, 14, 18], ['rect', 8, 11, 10, 14, 'h'], ['tile', 14, 13, 'r'], ['village', 27, 21, 3, .4], ['field', 27, 8, 5], ['road', [[15, 13], [40, 13]]]] },
+      home: 'w',
+      P: [['konf_pie', 13, 9], ['konf_pie', 13, 17], ['dragon', 12, 13], ['pol_art', 11, 11], ['konfed', 8, 16], ['cmd', 7, 13, { name: N('Kazimierz Pułaski', 'Casimir Pulaski', 'Казимир Пуласький') }]],
+      E: [['ros_pie', 26, 9, { ai: 'attack' }], ['ros_pie', 26, 17, { ai: 'attack' }], ['ros_art', 31, 13, { ai: 'hold' }], ['ros_kozak', 34, 5, { ai: 'attack', wakeT: 80 }]],
+      R: [{ t: 110, side: 'E', u: [['ros_pie', 39, 13, { ai: 'attack' }]] }],
+      obj: { type: 'hold', x: 10, y: 13, r: 5, time: 260 },
+    },
+    {
+      id: 'lanckorona1', date: '1771-02-20', ec: N('Aleksandr Suworow', 'Alexander Suvorov', 'Олександр Суворов'), dk: [1.25, 0.5], ll: [49.845, 19.715], hres: 'win',
+      hard: [{ limit: 480 }, { R: [{ t: 140, side: 'E', u: [['ros_pie', 39, 4, { ai: 'attack' }]] }], limit: 480 }],
+      name: N('Szturm Lanckorony', 'Storming of Lanckorona', 'Штурм Лянцкорони'),
+      brief: N(
+        'Suworow przychodzi pod Lanckoronę szybkim marszem i od razu rzuca piechotę do szturmu. Zamek stoi na stromej górze. Wybij Rosjan ogniem i odrzuć ich od murów.',
+        'Suvorov reaches Lanckorona by forced march and at once throws his infantry into the assault. The castle stands on a steep hill. Shoot the Russians down and throw them back from the walls.',
+        'Суворов приходить під Лянцкорону швидким маршем і відразу кидає піхоту на штурм. Замок стоїть на крутій горі. Вибий росіян вогнем і відкинь їх від мурів.'),
+      hist: N(
+        'W lutym 1771 roku Rosjanie wyparli jazdę Miączyńskiego z miasteczka, ale szturmu na zamek konfederaci nie puścili. Suworow został ranny i musiał odstąpić. Była to jedna z nielicznych nieudanych operacji w jego karierze.',
+        'In February 1771 the Russians drove Miączyński’s cavalry out of the town, but the Confederates beat off the assault on the castle. Suvorov was wounded and had to withdraw. It was one of the few failed operations of his career.',
+        'У лютому 1771 року росіяни витіснили кінноту Мйончинського з містечка, але штурм замку конфедерати відбили. Суворова поранено, і він мусив відступити. Це була одна з небагатьох невдалих операцій у його кар’єрі.'),
+      map: { w: 40, h: 26, seed: 1771, winter: true, f: [['hill', 10, 12, 6], ['fort', 7, 9, 12, 15], ['village', 22, 18, 3, .5], ['forest', 18, 4, 4], ['forest', 6, 23, 4], ['road', [[13, 13], [22, 17], [40, 15]]]] },
+      home: 'w',
+      P: [['konf_pie', 12, 10], ['konf_pie', 12, 15], ['pol_art', 10, 12], ['konfed', 16, 20], ['cmd', 8, 12, { name: N('Józef Miączyński', 'Józef Miączyński', 'Юзеф Мйончинський') }]],
+      E: [['ros_pie', 27, 11, { ai: 'attack' }], ['ros_pie', 27, 18, { ai: 'attack' }], ['ros_drag', 32, 21, { ai: 'attack' }], ['ros_art', 33, 14, { ai: 'hold' }]],
+      R: [{ t: 120, side: 'E', u: [['ros_kozak', 39, 6, { ai: 'attack' }]] }],
+      obj: { type: 'rout' },
+    },
+    {
+      id: 'lanckorona2', date: '1771-05-23', ec: N('Aleksandr Suworow', 'Alexander Suvorov', 'Олександр Суворов'), dk: [0.75, 0.22], ll: [49.86, 19.75], hres: 'loss', legend: true,
+      hard: [{ R: [{ t: 140, side: 'E', u: [['ros_pie', 39, 4, { ai: 'attack' }]] }] }, { R: [{ t: 60, side: 'E', u: [['ros_kozak', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['ros_pie', 39, 22, { ai: 'attack' }]] }] }],
+      name: N('Klęska Dumourieza', 'Dumouriez’s Defeat', 'Поразка Дюмур’є'),
+      brief: N(
+        'Dumouriez zajął mocną pozycję na wzgórzach i czeka na atak w polu. Suworow nie traci czasu na przygotowania — jego kozacy już są na grzbiecie. Utrzymaj wzgórze, zanim jazda pójdzie w rozsypkę.',
+        'Dumouriez has taken a strong position on the hills and awaits an attack in the open. Suvorov wastes no time on preparation — his Cossacks are already on the ridge. Hold the hill before the cavalry scatters.',
+        'Дюмур’є зайняв міцну позицію на пагорбах і чекає атаки в полі. Суворов не гає часу на підготовку — його козаки вже на гребені. Утримай пагорб, перш ніж кіннота розсиплеться.'),
+      hist: N(
+        'W maju 1771 roku (źródła podają 21 lub 23 maja) Suworow uderzył z marszu i rozbił konfederatów, zanim Dumouriez zdążył zebrać ludzi. Bitwa trwała krótko, a zamek utrzymał się dalej. Dumouriez wkrótce wyjechał z Polski; dwadzieścia lat później dowodził wojskami rewolucyjnej Francji pod Valmy.',
+        'In May 1771 (sources give the 21st or the 23rd) Suvorov attacked off the march and broke the Confederates before Dumouriez could gather his men. The battle was short, and the castle held out. Dumouriez soon left Poland; twenty years later he commanded the troops of revolutionary France at Valmy.',
+        'У травні 1771 року (джерела подають 21 або 23 травня) Суворов ударив із маршу й розбив конфедератів, перш ніж Дюмур’є встиг зібрати людей. Битва була короткою, а замок утримався. Дюмур’є невдовзі виїхав із Польщі; за двадцять років він командував військами революційної Франції під Вальмі.'),
+      map: { w: 40, h: 26, seed: 1772, f: [['hill', 12, 8, 4], ['hill', 12, 18, 4], ['forest', 19, 13, 3], ['forest', 4, 4, 3], ['field', 29, 13, 7], ['road', [[0, 13], [40, 13]]]] },
+      home: 'w',
+      P: [['konf_pie', 13, 8], ['konf_pie', 13, 18], ['konfed', 8, 5], ['konfed', 8, 21], ['dragon', 14, 13], ['pol_art', 10, 13], ['cmd', 7, 13, { name: N('Charles Dumouriez', 'Charles Dumouriez', 'Шарль Дюмур’є') }]],
+      E: [['ros_kozak', 26, 7, { ai: 'attack' }], ['ros_pie', 29, 11, { ai: 'attack' }], ['ros_pie', 29, 17, { ai: 'attack', men: 70 }], ['ros_art', 34, 13, { ai: 'hold' }]],
+      R: [{ t: 160, side: 'E', u: [['ros_drag', 39, 20, { ai: 'attack', men: 40 }]] }],
+      obj: { type: 'hold', x: 12, y: 13, r: 5, time: 240 },
+    },
+    {
+      id: 'wawel1772', date: '1772-02-02', ec: N('Dowódca rosyjskiej załogi', 'Russian garrison commander', 'Командир російської залоги'), dk: [2, 0.5], ll: [50.054, 19.935], hres: 'win',
+      hard: [{ R: [{ t: 140, side: 'E', u: [['ros_pie', 39, 4, { ai: 'attack' }]] }], limit: 480 }, { R: [{ t: 60, side: 'E', u: [['ros_pie', 39, 4, { ai: 'attack' }]] }, { t: 120, side: 'E', u: [['ros_pie', 39, 22, { ai: 'attack' }]] }], limit: 480 }],
+      name: N('Zdobycie Wawelu', 'Capture of Wawel', 'Здобуття Вавеля'),
+      brief: N(
+        'Mroźna noc. Francuski oficer Claude de Choisy przeprawił ludzi z Tyńca przez Wisłę i prowadzi ich kanałem ściekowym wprost do zamku królewskiego. Opanuj dziedziniec, zanim nadejdą posiłki z miasta.',
+        'A freezing night. The French officer Claude de Choisy has brought his men from Tyniec over the Vistula and leads them through a sewer straight into the royal castle. Seize the courtyard before reinforcements arrive from the town.',
+        'Морозна ніч. Французький офіцер Клод де Шуазі переправив людей із Тинця через Віслу й веде їх стічним каналом просто до королівського замку. Опануй подвір’я, перш ніж надійде підмога з міста.'),
+      hist: N(
+        'W nocy z 1 na 2 lutego 1772 roku konfederaci weszli na Wawel kanałem i zaskoczyli rosyjską załogę. Suworow obiegł zamek, ale nie zdołał go zdobyć szturmem. Dopiero pod koniec kwietnia głód i brak amunicji zmusiły obrońców do kapitulacji; pozwolono im wyjść z honorami, lecz jako jeńcom.',
+        'On the night of 1–2 February 1772 the Confederates entered Wawel through a sewer and surprised the Russian garrison. Suvorov besieged the castle but could not storm it. Only at the end of April did hunger and lack of ammunition force the defenders to surrender; they marched out with honours, but as prisoners.',
+        'У ніч із 1 на 2 лютого 1772 року конфедерати ввійшли на Вавель каналом і захопили російську залогу зненацька. Суворов обложив замок, але штурмом узяти не зміг. Лише наприкінці квітня голод і брак набоїв змусили оборонців капітулювати; їм дозволили вийти з почестями, але як полоненим.'),
+      map: { w: 40, h: 26, seed: 1773, winter: true, f: [['river', [[3, 0], [4, 9], [2, 18], [4, 26]], 3], ['hill', 18, 13, 7], ['fort', 12, 7, 25, 19], ['rect', 16, 8, 20, 10, 'h'], ['rect', 21, 15, 24, 17, 'h'], ['tile', 12, 13, 'r'], ['tile', 13, 13, 'r'], ['tile', 25, 13, 'r'], ['town', 31, 3, 39, 23], ['road', [[26, 13], [40, 13]]]] },
+      home: 'w',
+      P: [['konf_pie', 9, 10], ['konf_pie', 9, 16], ['konf_pie', 10, 13], ['dragon', 7, 12], ['cmd', 7, 14, { name: N('Claude de Choisy', 'Claude de Choisy', 'Клод де Шуазі') }]],
+      E: [['ros_pie', 18, 12, { ai: 'hold', men: 70, mor: 58 }], ['ros_pie', 22, 12, { ai: 'defend', men: 60, mor: 58 }], ['ros_art', 23, 14, { ai: 'hold' }]],
+      R: [{ t: 120, side: 'E', msg: N('Z miasta nadciąga rosyjska odsiecz!', 'A Russian relief force is coming from the town!', 'З міста надходить російська підмога!'), u: [['ros_pie', 39, 13, { ai: 'attack' }]] }],
+      obj: { type: 'capture', x: 19, y: 13, r: 4, hold: 45 },
+    },
+  ],
+});

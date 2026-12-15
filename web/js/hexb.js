@@ -82,7 +82,13 @@ function freeNear(u, i) {
   while (q.length) { const a = q.shift(); for (const b of hNb(a)) { if (seen.has(b)) continue; seen.add(b); if (!B.occ[b] && hCost(u, hTer(b)) < Infinity) return b; q.push(b); } if (seen.size > 400) break; }
   return -1;
 }
+// Hard/Hell can also change the battle itself: spec.hard = [forHard, forHell], each { E, R: units added to the enemy; limit: seconds }
+function hardSpec(b, diff) {
+  const h = b.hard && diff >= 2 && b.hard[diff - 2]; if (!h) return b;
+  return Object.assign({}, b, { hard: null, E: b.E.concat(h.E || []), R: (b.R || []).concat(h.R || []), obj: h.limit ? Object.assign({}, b.obj, { limit: h.limit }) : b.obj });
+}
 function startBattle(spec, opt) {
+  spec = hardSpec(spec, opt.diff);
   const tile = genMap(spec.map);
   B = {
     spec, opt, tile, map: null, units: [], byId: new Map(), nid: 0, round: 0, queue: [], qi: 0, cur: null, over: null, msgs: [], msgN: 0, ev: [], auto: false,
@@ -417,7 +423,7 @@ function aiStand(u) { return hasTr(u, 'tabor') && B.forts.get(u.i) !== u.side &&
 function canMeleeAny(u) { return u.d.mel > 0 && !['art', 'mg', 'tank', 'train'].includes(u.d.cls) && (isShock(u) || !isRanged(u)); }   // riflemen do not charge across the field: they move to a firing position (melee only when the foe is already adjacent)
 function bestShot(u, foes) {
   if (!isRanged(u)) return null; let best = null, bs = 0;
-  for (const t of foes) { if (!canShoot(u, t)) continue; let s = (t.arm ? shotCas(u, t, 1) / t.armMax * 60 : shotCas(u, t, 1) / Math.max(10, t.men) * 60) * hitP(u, t); if (t.rout) s *= .4; if (t.isCmd) s *= 1.3; if (u.d.cls === 'art') s += hNb(t.i).filter(j => { const o = uAt(j); return o && o.side === t.side; }).length * .8; if (s > bs) { bs = s; best = t; } }
+  for (const t of foes) { if (!canShoot(u, t)) continue; let s = (t.arm ? shotCas(u, t, 1) / t.armMax * 60 : shotCas(u, t, 1) / Math.max(10, t.men) * 60) * hitP(u, t); if (t.rout) s *= .4; if (t.isCmd) s *= 1.3; if (u.side === 'E' && B.opt.diff >= 3) s *= t.isCmd ? 1.5 : ['art', 'mg'].includes(t.d.cls) ? 1.5 : 1; if (u.d.cls === 'art') s += hNb(t.i).filter(j => { const o = uAt(j); return o && o.side === t.side; }).length * .8; if (s > bs) { bs = s; best = t; } }
   return best;
 }
 function bestMelee(u, cands, R) {
@@ -428,7 +434,7 @@ function bestMelee(u, cands, R) {
     if (R) { let bm = -1; for (const j of hNb(t.i)) { if (!(R.cost[j] <= u.mp) || B.occ[j]) continue; const m = pathTo(R, j).length; const sc = isShock(u) ? m : -m; if (from === null || sc > bm) { bm = sc; from = j; moved = m; } } }
     if (from === null) continue;
     const give = meleeCas(u, t, moved, 1, false), take = t.retal > 0 && !t.rout ? meleeCas(t, Object.assign({}, u, { men: Math.max(1, u.men) }), 0, 1, true) : 0;
-    let s = give / Math.max(8, t.men) * 100 - take / Math.max(8, u.men) * 50 + (t.d.cls === 'art' ? 25 : 0) + (t.rout ? 10 : 0) - hDist(u.i, t.i) * .5;
+    let s = give / Math.max(8, t.men) * 100 - take / Math.max(8, u.men) * 50 + (t.d.cls === 'art' ? 25 : 0) + (t.rout ? 10 : 0) - hDist(u.i, t.i) * .5 + (u.side === 'E' && B.opt.diff >= 3 && (t.isCmd || ['art', 'mg'].includes(t.d.cls)) ? 20 : 0);   // Hell: the enemy hunts the commander and the guns
     if (!best || s > best.s) best = { t, from, s };
   }
   return best;

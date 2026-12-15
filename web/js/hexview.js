@@ -317,11 +317,18 @@ function curReach() {
   if (BV.Rkey !== key) { BV.R = reach(B.cur); BV.Rkey = key; }
   return BV.R;
 }
+// shooters reach the whole field, so a tap on an enemy means "fire"; this per-turn switch makes it "close in and strike" instead
+const melKey = u => u.id + '|' + B.round;
+const melMode = u => BV.mel === melKey(u);
+function canCloseIn(u) {
+  if (!isRanged(u) || !canStartMelee(u) || (!pointBlank(u) && adjFoes(u).length)) return false;   // already engaged: it fights hand to hand anyway
+  const R = curReach(); return foesOf(u).some(t => canHurtMelee(u, t) && hNb(t.i).some(j => j === u.i || (R.cost[j] <= u.mp && !B.occ[j])));
+}
 function hoverPlan(i, sx, sy) {
   const u = B.cur; if (i < 0 || !playerControls(u)) return null;
   const R = curReach(), t = uAt(i);
   if (t && t.side !== u.side && alive(t)) {
-    if (canShoot(u, t)) return { mode: 'shoot', t, pv: preview(u, t) };
+    if (canShoot(u, t) && !(melMode(u) && canStartMelee(u) && canHurtMelee(u, t))) return { mode: 'shoot', t, pv: preview(u, t) };
     const why = shootWhyNot(u, t);
     if (!canHurtMelee(u, t) || !canStartMelee(u)) return { mode: 'no', t, why: why || 'noEffect' };
     const opts = hNb(t.i).filter(j => j === u.i || (R.cost[j] <= u.mp && !B.occ[j]));
@@ -384,6 +391,8 @@ function hud(force) {
   document.getElementById('bdef').disabled = !playerControls(u);
   const rb = document.getElementById('bret'), lv = u && playerControls(u) && hasTr(u, 'lava');
   rb.style.display = lv ? '' : 'none'; if (lv) { rb.textContent = (u.stay ? '⛔ ' : '↩ ') + T(u.stay ? 'lavaStay' : 'lavaBack'); rb.classList.toggle('on', !u.stay); }
+  const mb = document.getElementById('bmel'), mv = u && playerControls(u) && canCloseIn(u);
+  mb.style.display = mv ? '' : 'none'; if (mv) { mb.textContent = '⚔ ' + T('closeIn'); mb.classList.toggle('on', melMode(u)); }
   const fortBtn = u && hasTr(u, 'tabor') && B.forts && B.forts.get(u.i) !== u.side;
   document.getElementById('bdef').textContent = fortBtn ? '🛞 ' + T('tabor') : '🛡 ' + T('defend');
   document.getElementById('bauto').classList.toggle('on', !!B.auto);
