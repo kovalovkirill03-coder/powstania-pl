@@ -70,7 +70,7 @@ CAMPAIGNS.push({
       id: 'maciejowice', dk: [0.69, 0.42], legend: true, date: '1794-10-10', ll: [51.69, 21.56], hres: 'loss',
       name: N('Maciejowice', 'Maciejowice', 'Мацейовиці'),
       brief: N(
-        'Kościuszko chce nie dopuścić do połączenia korpusów Fersena i Suworowa. Czeka na nas tylko część wojska — dywizja Adama Ponińskiego ma nadejść z północy. Broń wzgórza przy dworze do końca czasu.',
+        'Kościuszko chce nie dopuścić do połączenia korpusów Fersena i Suworowa. Mamy przy sobie tylko część wojska — dywizja Adama Ponińskiego ma nadejść z północy. Broń wzgórza przy dworze do końca czasu.',
         'Kościuszko wants to stop the corps of Fersen and Suvorov from joining. Only part of our army is here — Adam Poniński’s division is to arrive from the north. Defend the hills by the manor until time runs out.',
         'Костюшко хоче не допустити з’єднання корпусів Ферзена й Суворова. З нами лише частина війська — дивізія Адама Понінського має підійти з півночі. Обороняй пагорби біля двору до кінця часу.'),
       hist: N(

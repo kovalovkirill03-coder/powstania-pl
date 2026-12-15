@@ -104,6 +104,17 @@ function drawGeo(c, P, W, H, hl, opt) {
   c.fillStyle = vg; c.fillRect(0, 0, W, H);
 }
 // ---------- pixel-art map: geography rendered at low resolution, then scaled up without smoothing ----------
+// Carpathian arc (lat, lon): mountains are drawn within about half a degree of it
+const CARP = [[49.5, 18.9], [49.25, 20.1], [49.2, 21.5], [48.95, 22.7], [48.5, 23.8], [48.05, 24.6], [47.5, 25.1], [46.6, 25.6]];
+function inCarpathians(la, lon) {
+  const k = .66;
+  for (let i = 1; i < CARP.length; i++) {
+    const [a0, o0] = CARP[i - 1], [a1, o1] = CARP[i], dx = (o1 - o0) * k, dy = a1 - a0, px = (lon - o0) * k, py = la - a0;
+    const t = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy)));
+    if (Math.hypot(px - t * dx, py - t * dy) < .36 + .14 * vnoise(lon * 3, la * 3, 5)) return true;
+  }
+  return false;
+}
 function geoPx(W, H, P, hl, opt) {
   opt = opt || {};
   const ps = opt.ps || Math.max(2, Math.round(Math.min(W, H) / 220)), w = Math.ceil(W / ps), h = Math.ceil(H / ps);
@@ -116,7 +127,7 @@ function geoPx(W, H, P, hl, opt) {
   const lo = mk(), g = lo.getContext('2d'), id = g.createImageData(w, h), d = id.data;
   if (opt.hd && typeof PART !== 'undefined' && PART.ready) return geoHD(W, H, P, hl, opt, { land, hot, riv, w, h, ps, lo, g, polyPath });
   const at = (m, x, y) => x >= 0 && y >= 0 && x < w && y < h && m[y * w + x];
-  const isMtn = (x, y) => { if (!opt.inv) return false; const [la, lon] = opt.inv(x * ps, y * ps); return la < 49.6 && la > 47.2 && lon > 19 && lon < 26.4 && (la - 47.2) * 1.4 + Math.abs(lon - 23) * .05 < 3.4 && !(la > 49.2 && lon > 24.6); };
+  const isMtn = (x, y) => { if (!opt.inv) return false; const [la, lon] = opt.inv(x * ps, y * ps); return inCarpathians(la, lon); };
   const SEA = ['#173a60', '#1b446e', '#1f4c7a'], GR = ['#3e6a26', '#47752a', '#50822e', '#5a8c34'], MT = ['#6a6048', '#7a6e54', '#5e5642', '#86795c'];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x, n = vnoise(x / 8, y / 8, 11) * .8 + pxH(x, y, 2) * .3; let col;
@@ -197,7 +208,8 @@ $('bCamp').onclick = () => show('camps'); $('bEncy').onclick = () => { CUR = nul
 // ---------- progress helpers ----------
 function cs(cp) {
   if (!S.c[cp.id]) S.c[cp.id] = { done: {}, gold: cp.gold0 || 300, reserve: [], train: 0, supply: 0, rid: 0 };
-  return S.c[cp.id];
+  const st = S.c[cp.id]; if (!Number.isFinite(st.gold)) st.gold = cp.gold0 || 300;   // repair saves whose treasury became NaN/null (units without a price, v2.0.0)
+  return st;
 }
 function unlocked(cp, i) { return i === 0 || !!cs(cp).done[cp.battles[i - 1].id]; }
 function dateStr(d) { if (!d) return ''; const [y, m, dd] = d.split('-'); const M = { pl: ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], uk: ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'] }[LANG];
@@ -292,7 +304,7 @@ function drawCamp() {
 }
 
 // ---------- briefing ----------
-function objLabel(o) { return { rout: T('objRout'), guns: T('objGuns'), capture: T('objCapture'), hold: T('objHold') + ` (${Math.ceil(o.time / ROUND_S)} ${T('roundsShort')})`, escape: T('objEscape') }[o.type] + (o.limit ? ` · ${T('roundsLeft')}: ${Math.ceil(o.limit / ROUND_S)}` : ''); }
+function objLabel(o) { return { rout: T('objRout'), guns: T('objGuns'), capture: T('objCapture'), hold: T('objHold') + ` (${Math.ceil(o.time / ROUND_S)} ${T('roundsShort')})`, escape: T('objEscape').replace('{p}', Math.round((o.min || .5) * 100)) }[o.type] + (o.limit ? ` · ${T('roundsLeft')}: ${Math.ceil(o.limit / ROUND_S)}` : ''); }
 let BR_ERA = 1800;
 function forceList(list, extra, side) {
   const g = {}; for (const s of list) { const k = s[0], o = s[3] || {}; const key = o.name ? L(o.name) + ' — ' + L(U[k].n) : L(U[k].n); g[key] = g[key] || { n: 0, men: 0, icon: unitPortrait(k, U[k], BR_ERA, side, o.name) }; g[key].n++; g[key].men += o.men || U[k].men; }
@@ -398,7 +410,7 @@ function drawSettings() {
 
 const CITIES = [
   [N('Warszawa', 'Warsaw', 'Варшава'), 52.23, 21.01], [N('Kraków', 'Kraków', 'Краків'), 50.06, 19.94], [N('Poznań', 'Poznań', 'Познань'), 52.41, 16.93],
-  [N('Lwów', 'Lviv', 'Львів'), 49.84, 24.03], [N('Kijów', 'Kyiv', 'Київ'), 50.45, 30.52], [N('Katowice', 'Katowice', 'Катовіце'), 50.26, 19.02],
+  [N('Lwów', 'Lviv', 'Львів'), 49.84, 24.03], [N('Kijów', 'Kyiv', 'Київ'), 50.45, 30.52], [N('Katowice', 'Katowice', 'Катовиці'), 50.26, 19.02],
   [N('Lublin', 'Lublin', 'Люблін'), 51.25, 22.57], [N('Kielce', 'Kielce', 'Кельце'), 50.87, 20.63], [N('Czerkasy', 'Cherkasy', 'Черкаси'), 49.44, 32.06],
   [N('Łuck', 'Lutsk', 'Луцьк'), 50.75, 25.33], [N('Równe', 'Rivne', 'Рівне'), 50.62, 26.25], [N('Humań', 'Uman', 'Умань'), 48.75, 30.22],
   [N('Bydgoszcz', 'Bydgoszcz', 'Бидгощ'), 53.12, 18.0], [N('Opole', 'Opole', 'Ополе'), 50.67, 17.93], [N('Wrocław', 'Wrocław', 'Вроцлав'), 51.11, 17.03],

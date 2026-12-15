@@ -1,4 +1,4 @@
-const V = 'powstania-pl-v7';
+const V = 'powstania-pl-v8';
 const FILES = ['./', 'index.html', 'manifest.json', "icons/apple-180.png","icons/fg-432.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","js/app.js","js/art.js","js/battle.js","js/hexb.js","js/hexview.js","js/hd.js","js/pixel.js","js/c1621.js","js/c1648.js","js/c1659.js","js/c1683.js","js/c1794.js","js/c1830.js","js/c1848.js","js/c1863.js","js/c1863ru.js","js/c1918pl.js","js/c1918ua.js","js/c1919sl.js","js/c1920ua.js","js/c1920unr.js","js/c1944.js","js/ency.js","js/geo.js","js/i18n.js","js/units.js"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim(); });

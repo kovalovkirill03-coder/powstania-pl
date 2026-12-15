@@ -38,13 +38,13 @@ CAMPAIGNS.push({
       brief: N(
         'Oddział Mariana Langiewicza zajął Małogoszcz. Rosjanie nadchodzą z dwóch stron. Utrzymaj miasteczko do zmroku, by oddział mógł wycofać się w porządku.',
         'Marian Langiewicz’s force has occupied Małogoszcz. The Russians are approaching from two sides. Hold the town until nightfall so the force can withdraw in good order.',
-        'Загін Маріана Лангевича зайняв Малогощ. Росіяни підходять із двох боків. Утримай містечко до смерку, щоб загін зміг відступити в порядку.'),
+        'Загін Мар’яна Лянгевича зайняв Малогощ. Росіяни підходять із двох боків. Утримай містечко до смерку, щоб загін зміг відступити в порядку.'),
       hist: N(
         '24 lutego 1863 roku pod Małogoszczem oddział Langiewicza stoczył jedną z największych bitew powstania. Po kilkugodzinnej walce, w której zginęło kilkuset powstańców, Polacy wycofali się w stronę Pińczowa. Rosjanie, mszcząc się, spalili część miasteczka.',
         'On 24 February 1863 Langiewicz’s force fought one of the largest battles of the uprising at Małogoszcz. After several hours of combat in which some hundreds of insurgents died, the Poles withdrew towards Pińczów. In revenge the Russians burned part of the town.',
-        '24 лютого 1863 року під Малогощем загін Лангевича провів одну з найбільших битв повстання. Після кількагодинного бою, у якому загинуло кілька сотень повстанців, поляки відступили до Пінчува. Мстячись, росіяни спалили частину містечка.'),
+        '24 лютого 1863 року під Малогощем загін Лянгевича провів одну з найбільших битв повстання. Після кількагодинного бою, у якому загинуло кілька сотень повстанців, поляки відступили до Пінчува. Мстячись, росіяни спалили частину містечка.'),
       map: { w: 40, h: 26, seed: 192, winter: true, f: [['village', 18, 13, 5, .5], ['hill', 12, 6, 3], ['road', [[0, 13], [40, 13]]], ['road', [[18, 0], [18, 26]]], ['forest', 4, 20, 5], ['field', 30, 8, 5], ['field', 30, 19, 5], ['trees', 12]] },
-      P: [['powst63', 17, 11], ['powst63', 19, 15], ['kosy', 15, 14], ['kosy', 20, 12], ['strzelcy', 12, 6], ['jazda63', 8, 20], ['cmd', 14, 13, { name: N('Marian Langiewicz', 'Marian Langiewicz', 'Маріан Лангевич') }]],
+      P: [['powst63', 17, 11], ['powst63', 19, 15], ['kosy', 15, 14], ['kosy', 20, 12], ['strzelcy', 12, 6], ['jazda63', 8, 20], ['cmd', 14, 13, { name: N('Marian Langiewicz', 'Marian Langiewicz', 'Мар’ян Лянгевич') }]],
       E: [['ros_pie19', 32, 10, { ai: 'attack' }], ['ros_pie19', 32, 16, { ai: 'attack' }], ['ros_art', 29, 13, { ai: 'attack' }], ['ros_strz', 18, 1, { ai: 'attack', wakeT: 30 }], ['ros_pie19', 20, 1, { ai: 'attack', wakeT: 40 }], ['ros_kozak', 36, 22, { ai: 'attack', wakeT: 70 }]],
       R: [{ t: 110, side: 'E', u: [['ros_pie19', 39, 13, { ai: 'attack' }], ['ros_art', 39, 9, { ai: 'attack' }]] }],
       obj: { type: 'hold', x: 18, y: 13, r: 5, time: 270 },
@@ -55,13 +55,13 @@ CAMPAIGNS.push({
       brief: N(
         'Langiewicz, ogłoszony dyktatorem powstania, stoi pod Grochowiskami. Rosjanie atakują jego obóz. Żuawi śmierci Rochebrune’a czekają na znak do kontrataku na bagnety. Odeprzyj natarcie i rozbij wroga.',
         'Langiewicz, proclaimed dictator of the uprising, stands at Grochowiska. The Russians attack his camp. Rochebrune’s Zouaves of Death await the signal for a bayonet counterattack. Beat off the assault and break the enemy.',
-        'Лангевич, проголошений диктатором повстання, стоїть під Гроховиськами. Росіяни атакують його табір. «Зуави смерті» Рошбрюна чекають сигналу до багнетної контратаки. Відбий наступ і розбий ворога.'),
+        'Лянгевич, проголошений диктатором повстання, стоїть під Гроховиськами. Росіяни атакують його табір. «Зуави смерті» Рошбрюна чекають сигналу до багнетної контратаки. Відбий наступ і розбий ворога.'),
       hist: N(
         '18 marca 1863 roku pod Grochowiskami powstańcy odparli Rosjan, a szarża żuawów śmierci przesądziła o zwycięstwie. Mimo sukcesu Langiewicz kilka dni później rozwiązał oddział i przeszedł do Galicji, gdzie został internowany przez Austriaków. Dyktatura upadła po zaledwie tygodniu.',
         'On 18 March 1863 at Grochowiska the insurgents repelled the Russians, and the charge of the Zouaves of Death decided the victory. Despite the success Langiewicz disbanded his force a few days later and crossed into Galicia, where the Austrians interned him. His dictatorship collapsed after barely a week.',
-        '18 березня 1863 року під Гроховиськами повстанці відбили росіян, а атака «зуавів смерті» вирішила перемогу. Попри успіх, Лангевич за кілька днів розпустив загін і перейшов до Галичини, де його інтернували австрійці. Диктатура впала лише за тиждень.'),
+        '18 березня 1863 року під Гроховиськами повстанці відбили росіян, а атака «зуавів смерті» вирішила перемогу. Попри успіх, Лянгевич за кілька днів розпустив загін і перейшов до Галичини, де його інтернували австрійці. Диктатура впала лише за тиждень.'),
       map: { w: 40, h: 26, seed: 203, f: [['hill', 12, 13, 4], ['forest', 6, 5, 4], ['forest', 6, 21, 4], ['village', 18, 20, 2.5], ['field', 27, 13, 7], ['road', [[0, 13], [40, 13]]], ['forest', 34, 4, 3]] },
-      P: [['powst63', 13, 10], ['powst63', 13, 16], ['zuawi', 10, 13], ['kosy', 9, 8], ['kosy', 9, 18], ['strzelcy', 15, 13], ['jazda63', 5, 13], ['cmd', 8, 13, { name: N('Marian Langiewicz', 'Marian Langiewicz', 'Маріан Лангевич') }]],
+      P: [['powst63', 13, 10], ['powst63', 13, 16], ['zuawi', 10, 13], ['kosy', 9, 8], ['kosy', 9, 18], ['strzelcy', 15, 13], ['jazda63', 5, 13], ['cmd', 8, 13, { name: N('Marian Langiewicz', 'Marian Langiewicz', 'Мар’ян Лянгевич') }]],
       E: [['ros_pie19', 30, 9, { ai: 'attack' }], ['ros_pie19', 30, 13, { ai: 'attack' }], ['ros_pie19', 30, 17, { ai: 'attack' }], ['ros_art', 27, 11, { ai: 'attack' }], ['ros_strz', 33, 6, { ai: 'attack' }], ['ros_kozak', 34, 21, { ai: 'attack', wakeT: 60 }]],
       obj: { type: 'rout' },
     },

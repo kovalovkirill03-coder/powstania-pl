@@ -21,7 +21,7 @@ CAMPAIGNS.push({
       brief: N(
         'Kulczycki w tureckim przebraniu i jego towarzysz muszą przejść przez obozy oblężnicze na wschód, do wojsk cesarskich. Omijaj posterunki, nie wdawaj się w walkę — patrole spahisów krążą po polach.',
         'Kulchytsky in Turkish disguise and his companion must cross the siege camps to the east, to the Imperial army. Avoid the outposts and don’t get into a fight — sipahi patrols roam the fields.',
-        'Кульчицький у турецькому вбранні та його супутник мусять пройти крізь облогові табори на схід, до цісарського війська. Обминай застави, не вплутуйся в бій — полями роз’їжджають роз’їзди сипагів.'),
+        'Кульчицький у турецькому вбранні та його супутник мусять пройти крізь облогові табори на схід, до цісарського війська. Обминай застави, не вплутуйся в бій — полями гасають роз’їзди сипагів.'),
       hist: N(
         '13 sierpnia 1683 roku Jerzy Kulczycki, znający język i obyczaje tureckie, wyszedł z oblężonego Wiednia w przebraniu wraz ze sługą. Przekradł się przez obozy osmańskie, dotarł do księcia Karola Lotaryńskiego i wrócił do miasta z wiadomością, że nadchodzi odsiecz.',
         'On 13 August 1683 Yurii Kulchytsky, who knew Turkish language and customs, left besieged Vienna in disguise with a servant. He crept through the Ottoman camps, reached Duke Charles of Lorraine and came back to the city with news that relief was coming.',

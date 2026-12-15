@@ -352,7 +352,7 @@ function objText() {
   else if (o.type === 'guns') s = T('objGuns');
   else if (o.type === 'capture') s = T('objCapture') + ` — ${B.hold}/${Math.max(2, Math.round((o.hold || 30) / 15))} ${T('roundsShort')}`;
   else if (o.type === 'hold') s = T('objHold');
-  else if (o.type === 'escape') s = T('objEscape') + ` — ${T('escaped')}: ${Math.round(B.escaped)}/${Math.ceil((o.min || .5) * B.startMen)}`;
+  else if (o.type === 'escape') s = T('objEscape').replace('{p}', Math.round((o.min || .5) * 100)) + ` — ${T('escaped')}: ${Math.round(B.escaped)}/${Math.ceil((o.min || .5) * B.startMen)}`;
   const left = objRoundsLeft(); if (left != null) s += ` · ${T('roundsLeft')}: ${Math.max(0, left)}`;
   return s;
 }

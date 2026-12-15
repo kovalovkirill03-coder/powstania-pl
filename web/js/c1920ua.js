@@ -39,9 +39,9 @@ CAMPAIGNS.push({
       id: 'melnyky', date: '1920-04-12', dk: [0, 0], ll: [49.13, 32.38], hres: 'loss',
       name: N('Obrona Melnyków', 'Defence of Melnyky', 'Оборона Мельників'),
       brief: N(
-        'Czerwona konnica otoczyła Melnyky, gdzie przebywa otaman Wasyl Czuczupak ze sztabem. Przebij się z oddziałem do lasu na wschodzie — wyprowadź przynajmniej połowę ludzi.',
-        'Red cavalry has surrounded Melnyky, where otaman Vasyl Chuchupak is with his staff. Break through to the forest in the east — get at least half your men out.',
-        'Червона кіннота оточила Мельники, де перебуває отаман Василь Чучупак зі штабом. Прорвися з загоном до лісу на сході — виведи щонайменше половину людей.'),
+        'Czerwona konnica otoczyła Melnyky, gdzie przebywa otaman Wasyl Czuczupak ze sztabem. Przebij się z oddziałem do lasu na wschodzie — wyprowadź jak najwięcej ludzi.',
+        'Red cavalry has surrounded Melnyky, where otaman Vasyl Chuchupak is with his staff. Break through to the forest in the east — get out as many men as you can.',
+        'Червона кіннота оточила Мельники, де перебуває отаман Василь Чучупак зі штабом. Прорвися з загоном до лісу на сході — виведи якомога більше людей.'),
       hist: N(
         'W kwietniu 1920 roku czerwona kawaleria niespodziewanie otoczyła Melnyky. Wasyl Czuczupak z kilkoma towarzyszami bronił się w zabudowaniach, a gdy sytuacja stała się beznadziejna, zastrzelił się, by nie wpaść w ręce wroga. Opór Chołodnego Jaru trwał jednak dalej pod wodzą jego braci.',
         'In April 1920 Red cavalry suddenly surrounded Melnyky. Vasyl Chuchupak and a few comrades defended themselves in the buildings, and when the situation became hopeless he shot himself rather than fall into enemy hands. Kholodny Yar’s resistance continued under his brothers.',

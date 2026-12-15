@@ -3,7 +3,7 @@ CAMPAIGNS.push({
   recruit: ['kozak_pie', 'kozak_jaz', 'czern', 'tatar', 'kozak_art'],
   title: N('Powstanie Chmielnickiego', 'Khmelnytsky Uprising', 'Повстання Богдана Хмельницького'),
   intro: N(
-    'Wiosna 1648 roku. Bohdan Chmielnicki, setnik czehryński skrzywdzony przez starostę Czaplińskiego, uciekł na Zaporoże i zawarł sojusz z chanem krymskim. Kozacy, zbiegli chłopi i Tatarzy ruszają przeciw wojsku koronnemu. Prowadź zaporoskie wojsko przez trzy bitwy, które wstrząsnęły Rzecząpospolitą.',
+    'Wiosna 1648 roku. Bohdan Chmielnicki, setnik czehryński skrzywdzony przez podstarościego Czaplińskiego, uciekł na Zaporoże i zawarł sojusz z chanem krymskim. Kozacy, zbiegli chłopi i Tatarzy ruszają przeciw wojsku koronnemu. Prowadź zaporoskie wojsko przez trzy bitwy, które wstrząsnęły Rzecząpospolitą.',
     'Spring 1648. Bohdan Khmelnytsky, a Cossack captain of Chyhyryn wronged by the deputy starost Czapliński, fled to the Zaporozhian Sich and made an alliance with the Crimean Khan. Cossacks, runaway peasants and Tatars march against the Crown army. Lead the Zaporozhian host through three battles that shook the Commonwealth.',
     'Весна 1648 року. Богдан Хмельницький, чигиринський сотник, скривджений підстаростою Чаплинським, утік на Запоріжжя й уклав союз із кримським ханом. Козаки, утікачі-селяни й татари рушають проти коронного війська. Поведи запорозьке військо через три битви, що сколихнули Річ Посполиту.'),
   about: N(

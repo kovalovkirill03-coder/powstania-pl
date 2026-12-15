@@ -41,7 +41,7 @@ CAMPAIGNS.push({
       hist: N(
         '25 lutego 1831 roku około 40 tysięcy Polaków broniło się przed blisko 60 tysiącami Rosjan. Olszynka kilkakrotnie przechodziła z rąk do rąk; ranny został generał Józef Chłopicki. Pod wieczór Polacy wycofali się na Pragę, ale Rosjanie, wyczerpani stratami, nie odważyli się szturmować Warszawy. Bitwa była taktycznie nierozstrzygnięta.',
         'On 25 February 1831 about 40,000 Poles defended against nearly 60,000 Russians. The alder grove changed hands several times; General Józef Chłopicki was wounded. In the evening the Poles withdrew to Praga, but the Russians, exhausted by their losses, did not dare to storm Warsaw. The battle was tactically indecisive.',
-        '25 лютого 1831 року близько 40 тисяч поляків оборонялися від майже 60 тисяч росіян. Вільшаник кілька разів переходив з рук у руки; був поранений генерал Юзеф Хлопицький. Надвечір поляки відступили на Прагу, але росіяни, виснажені втратами, не наважилися штурмувати Варшаву. Битва була тактично нерозв’язною.'),
+        '25 лютого 1831 року близько 40 тисяч поляків оборонялися від майже 60 тисяч росіян. Вільшаник кілька разів переходив з рук у руки; був поранений генерал Юзеф Хлопицький. Надвечір поляки відступили на Прагу, але росіяни, виснажені втратами, не наважилися штурмувати Варшаву. Тактично битва не виявила переможця.'),
       map: { w: 40, h: 26, seed: 126, winter: true, f: [['forest', 17, 13, 4.5, .9], ['swamp', 12, 4, 3], ['swamp', 12, 22, 3], ['field', 28, 8, 6], ['field', 28, 19, 6], ['road', [[0, 13], [40, 13]]], ['village', 34, 13, 2.5], ['trench', [[14, 9], [15, 13], [14, 17]]]] },
       P: [['pol_pie19', 17, 11], ['pol_pie19', 17, 15], ['pol_pie19', 14, 9], ['pol_pie19', 14, 17], ['strzelcy', 20, 13], ['pol_art', 11, 11], ['pol_art', 11, 15], ['ulani', 7, 6], ['ulani', 7, 20], ['cmd', 9, 13, { name: N('Józef Chłopicki', 'Józef Chłopicki', 'Юзеф Хлопицький') }]],
       E: [['ros_pie19', 30, 9, { ai: 'attack' }], ['ros_pie19', 30, 13, { ai: 'attack' }], ['ros_pie19', 30, 17, { ai: 'attack' }], ['ros_gwar', 34, 13, { ai: 'attack', wakeT: 90 }], ['ros_art', 27, 11, { ai: 'attack' }], ['ros_art', 27, 15, { ai: 'attack' }], ['ros_art', 33, 9]],
@@ -52,7 +52,7 @@ CAMPAIGNS.push({
       id: 'iganie', date: '1831-04-10', dk: [2.69, 2.13], ll: [52.14, 22.36], hres: 'win',
       name: N('Iganie', 'Iganie', 'Ігане'),
       brief: N(
-        'Generał Ignacy Prądzyński prowadzi śmiały manewr na tyły korpusu Rosena. Rosjanie bronią przeprawy przez Muchawiec i grobli w Iganiach. Przejdź most, rozbij baterie i przegoń korpus.',
+        'Generał Ignacy Prądzyński prowadzi śmiały manewr na tyły korpusu Rosena. Rosjanie bronią przeprawy przez Muchawkę i grobli w Iganiach. Przejdź most, rozbij baterie i przegoń korpus.',
         'General Ignacy Prądzyński leads a daring manoeuvre into the rear of Rosen’s corps. The Russians defend the crossing of the Muchawka and the dike at Iganie. Cross the bridge, smash the batteries and drive the corps away.',
         'Генерал Ігнацій Прондзинський веде сміливий маневр у тил корпусу Розена. Росіяни обороняють переправу через Мухавку й греблю в Іганях. Перейди міст, розбий батареї й прожени корпус.'),
       hist: N(

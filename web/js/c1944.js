@@ -33,7 +33,7 @@ CAMPAIGNS.push({
     },
     {
       id: 'past', date: '1944-08-20', dk: [4, 2.35], ll: [52.233, 21.004], hres: 'win',
-      name: N('Zdobycie PAST-y', 'Capture of the PAST building', 'Здобуття будинку PAST'),
+      name: N('Zdobycie PAST-y', 'Capture of the PAST building', 'Здобуття будинку ПАСТ'),
       brief: N(
         'Gmach Polskiej Akcyjnej Spółki Telefonicznej przy ulicy Zielnej to niemiecka twierdza w środku Śródmieścia. Ogień z jej wieży nęka powstańców od tygodni. Batalion „Kiliński” przygotował szturm z miotaczami ognia i ładunkami. Zdobądź budynek.',
         'The Polish Telephone Company building on Zielna Street is a German fortress in the heart of the city centre. Fire from its tower has harassed the insurgents for weeks. The "Kiliński" battalion has prepared an assault with flamethrowers and charges. Take the building.',
@@ -41,7 +41,7 @@ CAMPAIGNS.push({
       hist: N(
         '20 sierpnia 1944 roku, po kilku nieudanych próbach, żołnierze batalionu „Kiliński” i innych oddziałów zdobyli gmach PAST-y. Do niewoli wzięto ponad 100 Niemców, zdobyto broń i amunicję. Nad wieżą zawisła biało-czerwona flaga — był to jeden z największych sukcesów powstania.',
         'On 20 August 1944, after several failed attempts, soldiers of the "Kiliński" battalion and other units took the PAST building. Over 100 Germans were captured, along with weapons and ammunition. A white-and-red flag was raised over the tower — one of the greatest successes of the uprising.',
-        '20 серпня 1944 року, після кількох невдалих спроб, вояки батальйону «Кілінський» та інших підрозділів здобули будинок PAST. У полон узяли понад 100 німців, захопили зброю й набої. Над вежею замайорів біло-червоний прапор — один із найбільших успіхів повстання.'),
+        '20 серпня 1944 року, після кількох невдалих спроб, вояки батальйону «Кілінський» та інших підрозділів здобули будинок ПАСТ. У полон узяли понад 100 німців, захопили зброю й набої. Над вежею замайорів біло-червоний прапор — один із найбільших успіхів повстання.'),
       map: { w: 38, h: 24, seed: 392, urban: true, base: 't', f: [['town', 0, 0, 37, 23, .35, 5, 4], ['rect', 23, 8, 30, 15, 'o'], ['rect', 24, 9, 29, 14, 'h'], ['rect', 26, 11, 27, 12, 't'], ['street', [[0, 12], [23, 12]], 2]] },
       P: [['ak_szt', 16, 9], ['ak_szt', 16, 15], ['ak_szt', 18, 12], ['ak_strz', 12, 6], ['ak_strz', 12, 18], ['ak_at', 18, 14], ['ak_km', 13, 12], ['ak_km', 13, 9], ['cmd', 9, 12, { name: N('Batalion „Kiliński”', '"Kiliński" battalion', 'Батальйон «Кілінський»') }]],
       E: [['de_pol', 25, 10, { mor: 60 }], ['de_pol', 25, 13, { mor: 60 }], ['de_ss', 28, 11], ['de_mg', 24, 9]],
@@ -74,7 +74,7 @@ CAMPAIGNS.push({
       hist: N(
         'W połowie września 1944 roku na przyczółek czerniakowski przeprawiło się kilkuset żołnierzy 1. Armii Wojska Polskiego, walczącej u boku Sowietów. Pozbawieni wsparcia, ponieśli ciężkie straty razem z powstańcami. 23 września przyczółek upadł; nielicznym udało się przepłynąć na prawy brzeg, a część zgrupowania „Radosław” przeszła kanałami na Mokotów.',
         'In mid-September 1944 several hundred soldiers of the 1st Polish Army, fighting alongside the Soviets, crossed to the Czerniaków bridgehead. Lacking support, they suffered heavy losses together with the insurgents. On 23 September the bridgehead fell; few managed to swim to the right bank, while part of the "Radosław" group escaped through the sewers to Mokotów.',
-        'У середині вересня 1944 року на чернякувський плацдарм переправилися кілька сотень вояків 1-ї армії Війська Польського, що воювала пліч-о-пліч із радянськими військами. Без підтримки вони зазнали важких втрат разом із повстанцями. 23 вересня плацдарм упав; небагатьом вдалося переплисти на правий берег, а частина угруповання «Радослав» пройшла каналами на Мокотув.'),
+        'У середині вересня 1944 року на чернякувський плацдарм переправилися кілька сотень вояків 1-ї армії Війська Польського, що воювала пліч-о-пліч із радянськими військами. Без підтримки вони зазнали важких втрат разом із повстанцями. 23 вересня плацдарм упав; небагатьом вдалося переплисти на правий берег, а частина угруповання «Радослав» пройшла каналізацією на Мокотув.'),
       map: { w: 40, h: 26, seed: 414, urban: true, base: 't', f: [['town', 0, 0, 30, 25, .6, 4, 4], ['river', [[37, 0], [36, 13], [37, 26]], 5], ['rect', 31, 0, 33, 25, 'g'], ['ruins', 20, 13, 7, .5]] },
       home: 'e',
       P: [['ak_strz', 24, 8, { men: 40 }], ['ak_strz', 24, 17, { men: 40 }], ['ak_szt', 22, 12], ['ak_szt', 22, 15], ['ak_km', 25, 13], ['ak_km', 25, 10], ['ak_at', 26, 10], ['cmd', 29, 13, { name: N('Jan Mazurkiewicz „Radosław”', 'Jan Mazurkiewicz "Radosław"', 'Ян Мазуркевич «Радослав»') }]],

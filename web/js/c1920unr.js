@@ -36,13 +36,13 @@ CAMPAIGNS.push({
       id: 'zamosc1920', date: '1920-08-31', dk: [0.47, 0.44], ll: [50.72, 23.25], hres: 'win',
       name: N('Obrona Zamościa', 'Defence of Zamość', 'Оборона Замостя'),
       brief: N(
-        '1. Armia Konna Budionnego idzie na Lwów i Zamość, by uderzyć na tyły wojsk broniących Warszawy. Zamościa bronią żołnierze 6. Dywizji URL i polska załoga. Utrzymaj miasto, aż nadejdzie odsiecz.',
-        'Budyonny’s 1st Cavalry Army is heading for Zamość to strike the rear of the troops defending Warsaw. Zamość is held by soldiers of the UPR 6th Division and a Polish garrison. Hold the town until relief arrives.',
-        '1-ша Кінна армія Будьонного йде на Замостя, щоб ударити в тил військам, які боронять Варшаву. Замостя обороняють вояки 6-ї дивізії УНР і польська залога. Утримай місто, доки надійде відсіч.'),
+        '1. Armia Konna Budionnego idzie od Lwowa na Zamość, by uderzyć na tyły wojsk polskich. Zamościa bronią żołnierze 6. Dywizji URL i polska załoga. Utrzymaj miasto, aż nadejdzie odsiecz.',
+        'Budyonny’s 1st Cavalry Army is marching from Lwów (Lviv) on Zamość to strike the rear of the Polish armies. Zamość is held by soldiers of the UPR 6th Division and a Polish garrison. Hold the town until relief arrives.',
+        '1-ша Кінна армія Будьонного йде від Львова на Замостя, щоб ударити в тил польських військ. Замостя обороняють вояки 6-ї дивізії УНР і польська залога. Утримай місто, доки надійде відсіч.'),
       hist: N(
-        'Od 28 do 31 sierpnia 1920 roku ok. 3,5 tysiąca obrońców — Ukraińcy płk. Bezruczki i oddziały polskie — odpierało szturmy konnicy Budionnego. Opóźnienie 1. Armii Konnej pomogło przesądzić o polskim zwycięstwie w Bitwie Warszawskiej, a wkrótce potem armia Budionnego została rozbita pod Komarowem.',
-        'From 28 to 31 August 1920 about 3,500 defenders — Bezruchko’s Ukrainians and Polish units — beat off the assaults of Budyonny’s cavalry. Delaying the 1st Cavalry Army helped secure the Polish victory in the Battle of Warsaw, and soon afterwards Budyonny’s army was beaten at Komarów.',
-        'З 28 по 31 серпня 1920 року близько 3,5 тисячі оборонців — українці полковника Безручка й польські частини — відбивали штурми кінноти Будьонного. Затримка 1-ї Кінної армії допомогла забезпечити польську перемогу у Варшавській битві, а невдовзі армію Будьонного розбили під Комаровом.'),
+        'Od 28 do 31 sierpnia 1920 roku ok. 3,5 tysiąca obrońców — Ukraińcy płk. Bezruczki i oddziały polskie — odpierało szturmy konnicy Budionnego. Uporczywa obrona zatrzymała 1. Armię Konną już po przegranej przez bolszewików Bitwie Warszawskiej, a 31 sierpnia armia Budionnego została pobita pod Komarowem.',
+        'From 28 to 31 August 1920 about 3,500 defenders — Bezruchko’s Ukrainians and Polish units — beat off the assaults of Budyonny’s cavalry. Their stubborn defence held up the 1st Cavalry Army after the Bolsheviks had already lost the Battle of Warsaw, and on 31 August Budyonny’s army was beaten at Komarów.',
+        'З 28 по 31 серпня 1920 року близько 3,5 тисячі оборонців — українці полковника Безручка й польські частини — відбивали штурми кінноти Будьонного. Завзята оборона затримала 1-шу Кінну армію вже після програної більшовиками Варшавської битви, а 31 серпня армію Будьонного розбили під Комаровом.'),
       map: { w: 40, h: 26, seed: 422, f: [['village', 12, 13, 5, .55], ['trench', [[18, 5], [19, 13], [18, 21]]], ['field', 28, 6, 6], ['field', 28, 20, 6], ['road', [[0, 13], [40, 13]]], ['road', [[12, 13], [40, 3]]], ['swamp', 6, 22, 3], ['forest', 36, 22, 4]] },
       home: 'w',
       P: [['unr_pie', 17, 8], ['unr_pie', 17, 18], ['pol_pie20', 14, 13], ['ua_km', 18, 13], ['ua_art', 9, 13], ['taczanka', 12, 9], ['cmd', 10, 15, { name: N('płk Marko Bezruczko', 'Col. Marko Bezruchko', 'полк. Марко Безручко') }]],
@@ -56,11 +56,11 @@ CAMPAIGNS.push({
       brief: N(
         'Grupa Wołyńska gen. Jurka Tiutiunnyka przeszła granicę, by wzniecić powstanie przeciw bolszewikom. Pod Małymi Mińkami otacza ją konnica Kotowskiego. Przebij się na zachód — wyprowadź jak najwięcej ludzi.',
         'General Yurko Tiutiunnyk’s Volhynian Group has crossed the border to raise a revolt against the Bolsheviks. At Mali Mynky Kotovsky’s cavalry is surrounding it. Break out to the west — get out as many men as you can.',
-        'Волинська група генерала Юрка Тютюнника перейшла кордон, щоб підняти повстання проти більшовиків. Під Малими Минками її оточує кіннота Котовського. Прорвися на захід — виведи якомога більше людей.'),
+        'Волинська група генерала Юрка Тютюнника перейшла кордон, щоб підняти повстання проти більшовиків. Під Малими Миньками її оточує кіннота Котовського. Прорвися на захід — виведи якомога більше людей.'),
       hist: N(
         'W listopadzie 1921 roku ok. tysiąca żołnierzy URL wyruszyło w rajd na sowiecką Ukrainę, licząc na powstanie chłopskie. 17 listopada pod Małymi Mińkami zostali okrążeni przez konnicę Kotowskiego. Uciec zdołało niewielu, w tym Tiutiunnyk. 22–23 listopada pod Bazarem rozstrzelano 359 jeńców — przed śmiercią zaśpiewali hymn „Szcze ne wmerła Ukrajina”.',
         'In November 1921 about a thousand UPR soldiers set out on a raid into Soviet Ukraine, hoping for a peasant rising. On 17 November at Mali Mynky they were surrounded by Kotovsky’s cavalry. Few escaped, Tiutiunnyk among them. On 22–23 November 359 prisoners were shot at Bazar — before death they sang the anthem "Shche ne vmerla Ukraina".',
-        'У листопаді 1921 року близько тисячі вояків УНР вирушили в рейд на радянську Україну, сподіваючись на селянське повстання. 17 листопада під Малими Минками їх оточила кіннота Котовського. Вирватися вдалося небагатьом, серед них Тютюнникові. 22–23 листопада під Базаром розстріляли 359 полонених — перед смертю вони заспівали гімн «Ще не вмерла Україна».'),
+        'У листопаді 1921 року близько тисячі вояків УНР вирушили в рейд на радянську Україну, сподіваючись на селянське повстання. 17 листопада під Малими Миньками їх оточила кіннота Котовського. Вирватися вдалося небагатьом, серед них Тютюнникові. 22–23 листопада під Базаром розстріляли 359 полонених — перед смертю вони заспівали гімн «Ще не вмерла Україна».'),
       map: { w: 40, h: 26, seed: 433, f: [['forest', 4, 6, 4], ['forest', 4, 20, 4], ['field', 16, 13, 7], ['village', 24, 13, 3, .4], ['forest', 32, 5, 4], ['swamp', 14, 22, 3], ['road', [[0, 13], [40, 13]]]] },
       home: 'e',
       P: [['unr_pie', 25, 10, { mor: 70 }], ['unr_pie', 25, 16, { mor: 70 }], ['koz_konni', 27, 11], ['koz_konni', 27, 15], ['taczanka', 23, 13], ['cmd', 26, 13, { name: N('gen. Jurko Tiutiunnyk', 'Gen. Yurko Tiutiunnyk', 'ген. Юрко Тютюнник') }]],

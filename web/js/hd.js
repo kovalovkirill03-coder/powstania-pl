@@ -302,7 +302,7 @@ function geoHD(W, H, P, hl, opt, m) {
   c.save(); c.clip(landP);
   for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 3) { const n = vnoise(x / 18, y / 18, 11); if (n > .62 || n < .3) { c.fillStyle = n > .62 ? `rgba(255,240,190,${(n - .62) * .5})` : `rgba(20,30,10,${(.3 - n) * .35})`; c.fillRect(x * ps, y * ps, ps * 3, ps * 3); } }
   // mountains (Carpathians): bare earth with snow-dusted pines
-  const isMtn = (x, y) => { if (!opt.inv) return false; const [la, lon] = opt.inv(x * ps, y * ps); return la < 49.6 && la > 47.2 && lon > 19 && lon < 26.4 && (la - 47.2) * 1.4 + Math.abs(lon - 23) * .05 < 3.4 && !(la > 49.2 && lon > 24.6); };
+  const isMtn = (x, y) => { if (!opt.inv) return false; const [la, lon] = opt.inv(x * ps, y * ps); return inCarpathians(la, lon); };
   c.fillStyle = pat('x_earth', .5);
   for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (land[y * w + x] && isMtn(x, y)) c.fillRect(x * ps - ps, y * ps - ps, ps * 4, ps * 4);
   c.restore();
