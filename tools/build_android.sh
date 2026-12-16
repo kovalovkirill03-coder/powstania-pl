@@ -9,8 +9,9 @@ OUT=${OUT:-$HOME/PowstaniaPL.apk}
 # RELEASE=1: without the music we may not distribute
 [ -z "$RELEASE" ] || rm -f "$R/android/app/src/main/assets/music/shchedryk.mp3"
 cd "$R/android"
-export JAVA_HOME="$HOME/.jdks/jbr-21.0.11"
+# the maintainer's offline toolchain if it is there, otherwise the Gradle wrapper
+[ ! -d "$HOME/.jdks/jbr-21.0.11" ] || export JAVA_HOME="$HOME/.jdks/jbr-21.0.11"
 G=$(echo "$HOME"/.gradle/wrapper/dists/gradle-8.7-bin/*/gradle-8.7/bin/gradle)
-"$G" --offline -q assembleRelease
+if [ -x "$G" ]; then "$G" --offline -q assembleRelease; else sh ./gradlew -q assembleRelease; fi
 cp app/build/outputs/apk/release/app-release.apk "$OUT"
 echo "APK: $OUT"
