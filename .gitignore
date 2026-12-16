@@ -11,5 +11,3 @@ android/local.properties
 *.keystore
 .env
 dist/
-# downloaded recording, rights belong to its author: local builds only
-web/music/shchedryk.mp3

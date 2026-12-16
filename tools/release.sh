@@ -9,7 +9,7 @@ C=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' android/app/build.gradle)
 sed -i "s/versionCode .*/versionCode $((C + 1))/; s/versionName .*/versionName '$V'/" android/app/build.gradle
 sed -i "s/^  \"version\": .*/  \"version\": \"$V\",/" desktop/package.json
 sed -i "s/APP_VER = '[^']*'/APP_VER = '$V'/" web/js/update.js
-T=$(mktemp -d); RELEASE=1 OUT="$T/PowstaniaPL.apk" sh tools/build_android.sh
+T=$(mktemp -d); OUT="$T/PowstaniaPL.apk" sh tools/build_android.sh
 git commit -qam "Release v$V"; git tag "v$V"; git push -q origin HEAD "v$V"
 gh release create "v$V" "$T/PowstaniaPL.apk" --title "v$V" --notes "$NOTES"
 rm -rf "$T"

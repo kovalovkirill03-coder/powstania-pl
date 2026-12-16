@@ -62,7 +62,7 @@ const TRACKS = [
   ['sokoly', cN('Hej, sokoły (akordeon)', 'Hej sokoły (accordion)', 'Гей, соколи (акордеон)')],
   ['cavalry', cN('Suppé: „Lekka kawaleria” (orkiestra)', 'Suppé: Light Cavalry (band)', 'Зуппе: «Легка кавалерія» (оркестр)')], ['etude', cN('Chopin: Etiuda Rewolucyjna (fortepian)', 'Chopin: Revolutionary Étude (piano)', 'Шопен: Революційний етюд (фортепіано)')],
   ['mazurek', cN('Mazurek Dąbrowskiego (orkiestra)', 'Dąbrowski’s Mazurka (band)', 'Мазурка Домбровського (оркестр)')],
-  ['brygada', cN('My, Pierwsza Brygada (S. Ratold, archiwalne)', 'We Are the First Brigade (S. Ratold, archival)', 'Ми, Перша бригада (С. Ратольд, архівний)')], ['shchedryk', cN('Szczedryk', 'Shchedryk', 'Щедрик')],
+  ['brygada', cN('My, Pierwsza Brygada (S. Ratold, archiwalne)', 'We Are the First Brigade (S. Ratold, archival)', 'Ми, Перша бригада (С. Ратольд, архівний)')], ['shchedryk', cN('Szczedryk (orkiestra)', 'Shchedryk (band)', 'Щедрик (оркестр)')],
 ];
 
 // ---------- player ----------
@@ -77,7 +77,7 @@ function musOff(quick) {
 function musPlay(id) {
   if (id === MUS.id) return; musOff(); if (!id || id === 'none' || !AC) return;
   MUS.id = id; const g = MUS.gain = AC.createGain(); g.gain.value = 0; g.connect(musBus);
-  const el = MUS.el = new Audio(), src = 'music/' + encodeURIComponent(/\.\w{2,4}$/.test(id) ? id : id + '.mp3'); el.onerror = () => { console.warn('music not found:', src); if (MUS.el === el) { musOff(true); if (id !== 'sokoly') musPlay('sokoly'); } };   // e.g. a build without shchedryk.mp3
+  const el = MUS.el = new Audio(), src = 'music/' + encodeURIComponent(/\.\w{2,4}$/.test(id) ? id : id + '.mp3'); el.onerror = () => { console.warn('music not found:', src); if (MUS.el === el) { musOff(true); if (id !== 'sokoly') musPlay('sokoly'); } };
   el.loop = CF.musLoop; el.src = src;
   MUS.routed = location.protocol !== 'file:'; if (MUS.routed) AC.createMediaElementSource(el).connect(g);   // file:// media cannot go through the mixer: its own volume is used (see musVolume)
   const p = el.play(); if (p) p.catch(() => { });
@@ -98,7 +98,6 @@ function musScene(scene, again) {
   musPlay(id); musVolume();
 }
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-  { const a = new Audio(); a.preload = 'metadata'; a.onerror = () => { const i = TRACKS.findIndex(t => t[0] === 'shchedryk'); if (i >= 0) TRACKS.splice(i, 1); }; a.src = 'music/shchedryk.mp3'; }   // not part of public builds
   const wake = () => { const first = !AC; if (!acGet()) return; if (AC.state !== 'running') AC.resume(); sfxLoad(); if (first) musScene(); };
   for (const e of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(e, wake, true);
   document.addEventListener('visibilitychange', () => { if (AC) musVolume(); });

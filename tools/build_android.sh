@@ -6,8 +6,6 @@ rm -rf "$R/android/app/src/main/assets"; mkdir -p "$R/android/app/src/main/asset
 cp -r "$R/web/." "$R/android/app/src/main/assets/"
 rm -f "$R/android/app/src/main/assets/sw.js"
 OUT=${OUT:-$HOME/PowstaniaPL.apk}
-# RELEASE=1: without the music we may not distribute
-[ -z "$RELEASE" ] || rm -f "$R/android/app/src/main/assets/music/shchedryk.mp3"
 cd "$R/android"
 # the maintainer's offline toolchain if it is there, otherwise the Gradle wrapper
 [ ! -d "$HOME/.jdks/jbr-21.0.11" ] || export JAVA_HOME="$HOME/.jdks/jbr-21.0.11"

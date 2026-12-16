@@ -17,7 +17,7 @@
 //    'etude'       Chopin: Revolutionary Étude (piano)
 //    'mazurek'     Dąbrowski’s Mazurka (band)
 //    'brygada'     We Are the First Brigade (S. Ratold, archival)
-//    'shchedryk'   Shchedryk
+//    'shchedryk'   Shchedryk (band)
 //    'my song.mp3' your own file in web/music
 // ============================================================================
 window.USER_CONFIG = {
