@@ -58,15 +58,16 @@ function sfxMelee(u, x) {
 
 // ---------- music: recordings in web/music/<id>.mp3 ----------
 const TRACKS = [
-  ['none', cN('— cisza —', '— silence —', '— тиша —')], ['same', cN('— bez zmian —', '— keep playing —', '— без змін —')], ['random', cN('— losowo —', '— random —', '— випадково —')],
+  ['none', cN('— cisza —', '— silence —', '— тиша —')], ['same', cN('— bez zmian —', '— keep playing —', '— без змін —')], ['random', cN('— losowo —', '— random —', '— випадково —')], ['order', cN('— wszystkie po kolei —', '— all in order —', '— усі по черзі —')],
   ['sokoly', cN('Hej, sokoły (akordeon)', 'Hej sokoły (accordion)', 'Гей, соколи (акордеон)')],
   ['cavalry', cN('Suppé: „Lekka kawaleria” (orkiestra)', 'Suppé: Light Cavalry (band)', 'Зуппе: «Легка кавалерія» (оркестр)')], ['etude', cN('Chopin: Etiuda Rewolucyjna (fortepian)', 'Chopin: Revolutionary Étude (piano)', 'Шопен: Революційний етюд (фортепіано)')],
   ['mazurek', cN('Mazurek Dąbrowskiego (orkiestra)', 'Dąbrowski’s Mazurka (band)', 'Мазурка Домбровського (оркестр)')],
-  ['brygada', cN('My, Pierwsza Brygada (S. Ratold, archiwalne)', 'We Are the First Brigade (S. Ratold, archival)', 'Ми, Перша бригада (С. Ратольд, архівний)')], ['shchedryk', cN('Szczedryk (orkiestra)', 'Shchedryk (band)', 'Щедрик (оркестр)')],
+  ['shchedryk', cN('Szczedryk (orkiestra)', 'Shchedryk (band)', 'Щедрик (оркестр)')],
+  ['brygada', cN('My, Pierwsza Brygada (S. Ratold, archiwalne)', 'We Are the First Brigade (S. Ratold, archival)', 'Ми, Перша бригада (С. Ратольд, архівний)')],
 ];
 
 // ---------- player ----------
-const MUS = { id: null, want: null, gain: null, el: null, scene: 'musMenu', level: 1 };
+const MUS = { list: false, pos: 0, id: null, want: null, gain: null, el: null, scene: 'musMenu', level: 1 };
 const SCENE_VOL = { musMenu: 'volMenu', musMap: 'volMap', musBrief: 'volMap', musBattle: 'volBattle', musWin: 'volBattle', musLose: 'volBattle' };
 function musLevel() { return CF.musOn && !(document.hidden && !CF.musHidden) ? CF.musVol * CF[SCENE_VOL[MUS.scene]] : 0; }
 function musOff(quick) {
@@ -77,23 +78,27 @@ function musOff(quick) {
 function musPlay(id) {
   if (id === MUS.id) return; musOff(); if (!id || id === 'none' || !AC) return;
   MUS.id = id; const g = MUS.gain = AC.createGain(); g.gain.value = 0; g.connect(musBus);
-  const el = MUS.el = new Audio(), src = 'music/' + encodeURIComponent(/\.\w{2,4}$/.test(id) ? id : id + '.mp3'); el.onerror = () => { console.warn('music not found:', src); if (MUS.el === el) { musOff(true); if (id !== 'sokoly') musPlay('sokoly'); } };
-  el.loop = CF.musLoop; el.src = src;
+  const el = MUS.el = new Audio(), src = 'music/' + encodeURIComponent(/\.\w{2,4}$/.test(id) ? id : id + '.mp3'); el.onerror = () => { console.warn('music not found:', src); if (MUS.el === el) { musOff(true); if (MUS.list) { if (++MUS.miss < musPool().length) musNext(); } else if (id !== 'sokoly') musPlay('sokoly'); } };
+  el.loop = CF.musLoop && !MUS.list; el.onended = () => { if (MUS.list && MUS.el === el) musNext(); }; el.src = src;
   MUS.routed = location.protocol !== 'file:'; if (MUS.routed) AC.createMediaElementSource(el).connect(g);   // file:// media cannot go through the mixer: its own volume is used (see musVolume)
   const p = el.play(); if (p) p.catch(() => { });
   musVolume();
 }
+// "all in order": one list for every scene, so going from the map to a battle does not cut the song
+const musPool = () => TRACKS.map(t => t[0]).slice(4);
+function musNext() { MUS.pos = (MUS.pos + 1) % musPool().length; musOff(true); musPlay(musPool()[MUS.pos]); }
 function musVolume() {
   audioLevels(); if (!MUS.gain) return; const v = musLevel();
   MUS.gain.gain.cancelScheduledValues(AC.currentTime); MUS.gain.gain.setTargetAtTime(v, AC.currentTime, CF.musFade / 4 + .01);
-  if (MUS.el) { MUS.el.loop = CF.musLoop; MUS.el.volume = MUS.routed ? 1 : Math.min(1, v); if (!v) MUS.el.pause(); else if (MUS.el.paused && !MUS.el.ended) { const p = MUS.el.play(); if (p) p.catch(() => { }); } }
+  if (MUS.el) { MUS.el.loop = CF.musLoop && !MUS.list; MUS.el.volume = MUS.routed ? 1 : Math.min(1, v); if (!v) MUS.el.pause(); else if (MUS.el.paused && !MUS.el.ended) { const p = MUS.el.play(); if (p) p.catch(() => { }); } }
 }
 function musScene(scene, again) {
   if (scene) MUS.scene = scene; if (!AC) return;   // starts after the first click or key: browsers forbid sound before it
   let id = CF[MUS.scene];
   if (!CF.musOn) { musOff(); return; }
   if (id === 'same') { if (MUS.id) { musVolume(); return; } id = CF.musMap === 'same' ? 'none' : CF.musMap; }
-  if (id === 'random') { const pool = TRACKS.map(t => t[0]).slice(3); if (MUS.rnd === MUS.scene && MUS.id) { musVolume(); return; } MUS.rnd = MUS.scene; id = pool[Math.random() * pool.length | 0]; } else MUS.rnd = null;
+  MUS.list = id === 'order'; if (MUS.list) { if (MUS.id && MUS.id === musPool()[MUS.pos]) { musVolume(); return; } MUS.miss = 0; id = musPool()[MUS.pos]; }
+  if (id === 'random') { const pool = TRACKS.map(t => t[0]).slice(4); if (MUS.rnd === MUS.scene && MUS.id) { musVolume(); return; } MUS.rnd = MUS.scene; id = pool[Math.random() * pool.length | 0]; } else MUS.rnd = null;
   if (again && id === MUS.id) musOff(true);
   musPlay(id); musVolume();
 }

@@ -12,12 +12,13 @@
 //    'none'        — silence —
 //    'same'        — keep playing —
 //    'random'      — random —
+//    'order'       — all in order —
 //    'sokoly'      Hej sokoły (accordion)
 //    'cavalry'     Suppé: Light Cavalry (band)
 //    'etude'       Chopin: Revolutionary Étude (piano)
 //    'mazurek'     Dąbrowski’s Mazurka (band)
-//    'brygada'     We Are the First Brigade (S. Ratold, archival)
 //    'shchedryk'   Shchedryk (band)
+//    'brygada'     We Are the First Brigade (S. Ratold, archival)
 //    'my song.mp3' your own file in web/music
 // ============================================================================
 window.USER_CONFIG = {
@@ -25,12 +26,12 @@ window.USER_CONFIG = {
   // ---------- Music ----------
   musOn: true,            // Music on
   musVol: 0.5,            // Music volume  [0 … 1], 0.5
-  musMenu: 'sokoly',      // Main menu
-  musMap: 'sokoly',       // Campaign map and camp
+  musMenu: 'order',       // Main menu
+  musMap: 'order',        // Campaign map and camp
   musBrief: 'same',       // Briefing
-  musBattle: 'cavalry',   // Battle
-  musWin: 'none',         // After a victory
-  musLose: 'none',        // After a defeat
+  musBattle: 'order',     // Battle
+  musWin: 'same',         // After a victory
+  musLose: 'same',        // After a defeat
   volMenu: 1,             // Volume: menu  [0 … 2], 1
   volMap: 0.7,            // Volume: map, camp, briefing  [0 … 2], 0.7
   volBattle: 0.7,         // Volume: battle  [0 … 2], 0.7

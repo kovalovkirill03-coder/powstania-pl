@@ -30,7 +30,7 @@ function drawSettings() {
   on('[data-l]', 'onclick', e => setLang(e.dataset.l));
   on('[data-d]', 'onclick', e => { S.diff = +e.dataset.d; save(); drawSettings(); });
   on('[data-b]', 'onclick', e => { cfgSet(e.dataset.b, !CF[e.dataset.b]); cfgChanged(e.dataset.b); drawSettings(); });
-  on('[data-s]', 'onchange', e => { cfgSet(e.dataset.s, e.value); MUS.rnd = null; if (['same', 'random'].includes(e.value)) musScene(); else { musPlay(e.value); if (AC) musVolume(); } });   // heard at once; leaving the screen returns to the music of the scene
+  on('[data-s]', 'onchange', e => { cfgSet(e.dataset.s, e.value); MUS.rnd = null; if (['same', 'random', 'order'].includes(e.value)) musScene(); else { MUS.list = false; musPlay(e.value); if (AC) musVolume(); } });   // heard at once; leaving the screen returns to the music of the scene
   on('[data-n]', 'oninput', e => { cfgSet(e.dataset.n, e.value); cfgChanged(e.dataset.n); });
   on('[data-n="sfxVol"]', 'onchange', () => sfx('rifle'));
   $('sReset').onclick = () => modal(`<p>${T('resetConfirm')}</p>`, [[T('no'), null], [T('yes'), () => { S = { lang: LANG, diff: S.diff, bspd: S.bspd, c: {}, seen: {} }; save(); drawSettings(); }]]);
