@@ -1,6 +1,6 @@
 // ---------- updates: asks GitHub for the latest release and offers the file for this device ----------
 // tools/release.sh sets APP_VER. UPD_REPO is empty in the private edition: its releases cannot be read without a login.
-const APP_VER = '2.1.0', UPD_REPO = 'kovalovkirill03-coder/powstania-pl';
+const APP_VER = '2.1.1', UPD_REPO = 'kovalovkirill03-coder/powstania-pl';
 let UPD = null;
 function updNewer(a, b) { a = a.split('.'); b = b.split('.'); for (let i = 0; i < 3; i++) { const d = (+a[i] || 0) - (+b[i] || 0); if (d) return d > 0; } return false; }
 function updFile(ua) { return /Android/.test(ua) ? /\.apk$/ : /iPhone|iPad/.test(ua) ? null : /Windows/.test(ua) ? /Setup\.exe$/ : /Mac OS/.test(ua) ? /\.dmg$/ : /Linux/.test(ua) ? /\.AppImage$/ : null; }
