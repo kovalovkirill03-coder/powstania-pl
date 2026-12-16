@@ -7,8 +7,8 @@ android {
         manifestPlaceholders = [appLabel: (project.findProperty('appLabel') ?: 'Powstania PL')]
         minSdk 26
         targetSdk 34
-        versionCode 6
-        versionName '2.1.1'
+        versionCode 7
+        versionName '2.1.2'
     }
     buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
