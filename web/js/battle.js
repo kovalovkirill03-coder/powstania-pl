@@ -92,26 +92,4 @@ function genMap(spec) {
 function tAt(m, x, y) { x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= m.W || y >= m.H) return 'W'; return m.g[y * m.W + x]; }
 
 let B = null;
-const DIFF = [{ e: .75, p: 1.15 }, { e: 1, p: 1 }, { e: 1.25, p: .9 }, { e: 1.5, p: .82 }];
-
-// ---------- sound ----------
-let AC = null, sndOn = true, lastSnd = 0;
-function sfx(kind, u) {
-  if (!sndOn || typeof window === 'undefined' || !window.AudioContext) return;
-  if (B && B.headless) return;
-  const now = performance.now(); if (kind !== 'cannon' && now - lastSnd < 70) return; lastSnd = now;
-  try {
-    if (!AC) AC = new AudioContext();
-    const len = kind === 'cannon' ? .7 : kind === 'charge' ? .5 : kind === 'mg' ? .35 : .14;
-    const buf = AC.createBuffer(1, Math.floor(AC.sampleRate * len), AC.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) {
-      const t = i / d.length; let env = Math.pow(1 - t, kind === 'cannon' ? 2.5 : 4);
-      if (kind === 'mg') env = (Math.floor(t * 7) % 2 ? .15 : 1) * (1 - t);
-      d[i] = (Math.random() * 2 - 1) * env;
-    }
-    const src = AC.createBufferSource(); src.buffer = buf;
-    const f = AC.createBiquadFilter(); f.type = kind === 'cannon' ? 'lowpass' : 'bandpass'; f.frequency.value = kind === 'cannon' ? 260 : kind === 'charge' ? 500 : 1400 + Math.random() * 600;
-    const gn = AC.createGain(); gn.gain.value = kind === 'cannon' ? .6 : kind === 'charge' ? .12 : .16;
-    src.connect(f); f.connect(gn); gn.connect(AC.destination); src.start();
-  } catch (e) { }
-}
+const diffOf = d => ({ e: CF[`d${d}e`], p: CF[`d${d}p`] });

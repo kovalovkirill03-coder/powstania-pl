@@ -4,7 +4,7 @@ const W = process.argv[2] || 'web', only = process.argv[3], runs = +(process.arg
 const ctx = { console, Math, performance: { now: () => Date.now() }, module: undefined }; vm.createContext(ctx);
 const camps = fs.readdirSync(W + '/js').filter(f => /^c\d/.test(f)).map(f => f.replace('.js', ''));
 const order = ['c1794', ...camps.filter(c => c !== 'c1794')];
-for (const f of ['i18n', 'units', 'battle', 'hexb', ...order]) vm.runInContext(fs.readFileSync(W + '/js/' + f + '.js', 'utf8').replace(/^const |^let /gm, 'var '), ctx, { filename: f });
+for (const f of ['i18n', 'config', 'units', 'battle', 'hexb', ...order]) vm.runInContext(fs.readFileSync(W + '/js/' + f + '.js', 'utf8').replace(/^const |^let /gm, 'var '), ctx, { filename: f });
 let tot = 0, won = 0;
 for (const cp of ctx.CAMPAIGNS) for (const b of cp.battles) {
   if (only && only !== 'all' && b.id !== only && cp.id !== only) continue;

@@ -47,6 +47,21 @@
       ],
       "category": "Game",
       "maintainer": "kovalovkirill03-coder"
+    },
+    "nsis": {
+      "artifactName": "PowstaniaPL-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "PowstaniaPL-portable.${ext}"
+    },
+    "dmg": {
+      "artifactName": "PowstaniaPL-mac-${arch}.${ext}"
+    },
+    "appImage": {
+      "artifactName": "PowstaniaPL.${ext}"
+    },
+    "deb": {
+      "artifactName": "PowstaniaPL.${ext}"
     }
   },
   "homepage": "https://github.com/kovalovkirill03-coder/powstania-pl"

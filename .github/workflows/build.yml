@@ -49,6 +49,4 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../PowstaniaPL.apk
       - uses: actions/upload-artifact@v4
         with: { name: PowstaniaPL-android, path: PowstaniaPL.apk }
-      - if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with: { files: PowstaniaPL.apk }
+      # not added to the release: CI has another signing key and phones would refuse the update. tools/release.sh uploads the APK.

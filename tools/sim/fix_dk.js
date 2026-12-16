@@ -4,7 +4,7 @@ const fs = require('fs'), vm = require('vm');
 const W = process.argv[2] || 'web', only = process.argv[3] || 'all', RUNS = 32, MIN = +(process.env.MIN || 2);
 const ctx = { console, Math, performance: { now: () => Date.now() }, module: undefined }; vm.createContext(ctx);
 const camps = fs.readdirSync(W + '/js').filter(f => /^c\d/.test(f)).map(f => f.replace('.js', ''));
-for (const f of ['i18n', 'units', 'battle', 'hexb', 'c1794', ...camps.filter(c => c !== 'c1794')]) vm.runInContext(fs.readFileSync(W + '/js/' + f + '.js', 'utf8').replace(/^const |^let /gm, 'var '), ctx, { filename: f });
+for (const f of ['i18n', 'config', 'units', 'battle', 'hexb', 'c1794', ...camps.filter(c => c !== 'c1794')]) vm.runInContext(fs.readFileSync(W + '/js/' + f + '.js', 'utf8').replace(/^const |^let /gm, 'var '), ctx, { filename: f });
 function wins(b, diff, k) {
   let w = 0;
   for (let r = 0; r < RUNS && w < MIN; r++) {

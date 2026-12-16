@@ -202,37 +202,64 @@ function puImg(n) {
 }
 function puPreload(units, era) { for (const u of units) puImg(puName(u, era));  }
 const PU_LEFT = new Set(['cmd_tur', 'cmd_mos', 'cmd_ros', 'cmd_de19', 'cmd_red', 'cmd_de44']);   // painted facing left
-function puSize(u, im) {
+function puSize(u, im) { const [w, h] = puSize1(u, im); return [w * CF.gUnit, h * CF.gUnit]; }
+function puSize1(u, im) {
   const cls = u.d.cls, ar = im.width / im.height;
   if (cls === 'tank' || cls === 'train' || u.k === 'panc_auto' || u.k === 'taczanka') { const w = 40; return [w, w / ar]; }
   if (ar > 1.45) { const w = 38; return [w, w / ar]; }
   const h = ar > .9 ? 32 : 29; return [h * ar, h];
 }
+// x of the middle between the feet (0..1), read once from the painting; .5 when the canvas cannot be read (file://)
+function puFeet(cv) {
+  if (cv.feet) return cv.feet; cv.feet = .5;
+  try { const y = cv.height * .84 | 0, d = cv.getContext('2d').getImageData(0, y, cv.width, cv.height - y).data; let a = cv.width, b = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 120) { const x = (i >> 2) % cv.width; if (x < a) a = x; if (x > b) b = x; } if (b > a) cv.feet = (a + b) / 2 / cv.width; } catch (e) { }
+  return cv.feet;
+}
+// a walking figure: everything above the hip is drawn as painted, the legs below are bent strip by strip, the two halves in opposite phase
+function drawGait(c, im, X, Y, W, H, hip, ph, swing, lift) {
+  const iw = im.width, ih = im.height, hy = Math.round(ih * hip), mx = Math.round(iw * puFeet(im)), N = 12, k = H / ih;
+  for (const [x0, x1, dir] of [[0, mx, 1], [mx, iw, -1]]) {
+    const sw = Math.sin(ph) * dir * swing, up = Math.max(0, Math.cos(ph) * dir) * lift;
+    for (let i = 0; i < N; i++) {
+      const a = hy + (ih - hy) * i / N, b = hy + (ih - hy) * (i + 1) / N, t = (i + .5) / N;
+      c.drawImage(im, x0, a, x1 - x0, b - a, X + x0 * k + sw * t * t, Y + a * k - up * t, (x1 - x0) * k, (b - a) * k + .35);
+    }
+  }
+  c.drawImage(im, 0, 0, iw, hy + 1, X, Y, W, (hy + 1) * k);
+}
 // returns false when no painting is ready, so the caller falls back to pixel art
 function drawUnitHD(c, u, s, now, era) {
-  const im = puImg(puName(u, era)); if (!im) return false;
-  const [w, h] = puSize(u, im), cls = u.d.cls, mount = im.width / im.height > .9 && im.width / im.height < 1.45;
-  const veh = cls === 'tank' || cls === 'train' || u.k === 'panc_auto';
-  const moving = s.fr === 1 || s.fr === 2, t = now / 1000 + u.seed;
-  let bob = 0, rot = 0, sx = 1, sy = 1;
+  const name = puName(u, era), im = puImg(name); if (!im) return false;
+  const [w, h] = puSize(u, im), cls = u.d.cls, ar = im.width / im.height, fly = u.k === 'samolot';
+  const veh = cls === 'tank' || cls === 'train' || u.k === 'panc_auto', gun = cls === 'art' || cls === 'mg', cart = u.k === 'taczanka', mount = !veh && !gun && !cart && !fly && ar > .78 && (cls === 'cav' || cls === 'cmd' || ar > .9);
+  const moving = (s.fr === 1 || s.fr === 2) && !s.fall, t = now / 1000 + u.seed % 100, K = CF.gBob, kick = unitKick(s);
+  // one stride: ~13 px on foot, ~30 px for a horse
+  const ph = s.ph / (mount ? 30 : 13) * Math.PI * 2; let bob = 0, rot = 0, sx = 1, sy = 1, dx = 0;
   if (moving) {
-    if (veh) { bob = Math.sin(t * 40) * .3; }
-    else if (mount) { const ph = t * 13; bob = -Math.abs(Math.sin(ph)) * 2.2; rot = Math.sin(ph) * .07; }
-    else { const ph = t * 11; bob = -Math.abs(Math.sin(ph)) * 1.6; rot = Math.sin(ph) * .045; }
-    if (!veh || Math.random() < .5) if (Math.random() < .25) BV.fx.push({ k: 'dust', x: s.x - s.face * (mount || veh ? 10 : 5), y: s.y + 6, t: 0, d: 420, vx: -s.face * .01, vy: -.012 });
-  } else if (!veh && !u.rout) { sy = 1 + Math.sin(t * 2.2) * .012; }
-  if (s.fr === 3 && cls !== 'tank') rot -= .04;          // recoil / swing
-  if (s.lunge) rot += s.lunge * .018;
-  if (u.rout) rot += Math.sin(t * 9) * .04;
-  const x = s.x + s.lunge * s.face, y = s.y + 9 + bob + (u.k === 'samolot' ? -10 : 0);
-  // ground shadow
-  c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x, s.y + 9, w * .42, 2.6, 0, 0, 7); c.fill();
+    if (veh || gun || cart) { bob = -Math.abs(Math.sin(s.ph * .55)) * .5 * K; rot = Math.sin(s.ph * .4) * .012 * K; }
+    else if (mount) { bob = (-1.1 + Math.cos(ph) * 1.3) * K; rot = (Math.sin(ph + .6) * .055 + .015) * K; }
+    else { bob = -Math.abs(Math.sin(ph)) * 1.1 * K; rot = (.035 + Math.sin(ph) * .022) * K; }
+    if (Math.random() < (mount || veh ? .22 : .08)) addFx({ k: 'dust', x: s.x - s.face * (mount || veh ? 10 : 4), y: s.y + 7, t: 0, d: 420, vx: -s.face * .01, vy: -.012 });
+  } else if (!veh && !gun && !cart && !u.rout && !s.fall) { sy = 1 + Math.sin(t * 2.1) * .011; rot = Math.sin(t * .9) * .006; }
+  if (fly) { bob += Math.sin(t * 2) * 1.2; rot += Math.sin(t * 1.3) * .03; }
+  // aiming and recoil: guns roll back, riflemen are pushed in the shoulder
+  const G = CF.gKick; if (s.rec) { dx -= s.face * s.rec * (cls === 'art' ? 7 : veh ? 3 : 2.2) * G; rot -= s.rec * (cls === 'art' ? .05 : veh ? .015 : .07) * G; }
+  if (s.aim && !veh && !gun) rot += s.aim * .03;
+  if (s.swing) { rot += s.swing * (mount ? .13 : .2) * G; sx = 1 + Math.max(0, s.swing) * .05; }
+  if (s.kick) rot -= Math.sin(s.kick * Math.PI) * .14 * G * (Math.sign(s.kx || -s.face) === s.face ? -1 : 1);
+  if (u.rout && !moving) rot += Math.sin(t * 7) * .025;
+  const x = s.x + s.ox + dx + kick[0], gy = s.y + 9 + s.oy + kick[1], y = gy + bob - (fly ? 12 : 0), F = s.fall || 0;
+  c.fillStyle = `rgba(0,0,0,${.3 * (1 - F * .5) * s.alpha})`; c.beginPath(); c.ellipse(x, s.y + 9 + s.oy, w * (.42 + bob * .012), 2.6, 0, 0, 7); c.fill();
   c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-  c.globalAlpha = s.alpha * (u.rout ? .85 : 1);
-  c.translate(x, y); c.scale((PU_LEFT.has(puName(u, era)) ? -1 : 1) * s.face * sx, sy); c.rotate(rot);
-  if (s.flash > 0) c.filter = 'brightness(2.4) saturate(.4)'; else if (u.rout) c.filter = 'saturate(.5) brightness(.85)';
-  const ol = puOutline(puName(u, era), im, u.side), k = w / im.width;
-  c.drawImage(ol, -w / 2 - PU_PAD * k, -h - PU_PAD * k, ol.width * k, ol.height * k);
+  c.globalAlpha = s.alpha * (u.rout ? .88 : 1) * (veh ? 1 : 1 - Math.max(0, F - .75) * .9);
+  c.translate(x, y); c.scale(s.face, 1);
+  if (F && !veh) { const q = F * F * (1.6 - .6 * F); c.scale(1, 1 - .42 * q); c.rotate(-Math.PI / 2 * .92 * q); }   // falls on the back, ends where the corpse is drawn
+  else if (F) c.rotate(Math.sin(F * 30) * .03 * (1 - F));
+  c.rotate(rot); c.scale((PU_LEFT.has(name) ? -1 : 1) * sx, sy);
+  if (s.flash > 0) c.filter = 'brightness(1.7) saturate(.7)'; else if (u.rout) c.filter = 'saturate(.5) brightness(.85)'; else if (F && veh) c.filter = `brightness(${1 - F * .6})`;
+  const ol = puOutline(name, im, u.side), k = w / im.width, X = -w / 2 - PU_PAD * k, Y = -h - PU_PAD * k, W = ol.width * k, H = ol.height * k;
+  if (moving && CF.gGait > 0 && !veh && !gun && !cart && !fly) drawGait(c, ol, X, Y, W, H, mount ? .66 : .6, ph, (mount ? 3.4 : 2.6) * CF.gGait, (mount ? 1.6 : 1.3) * CF.gGait);
+  else c.drawImage(ol, X, Y, W, H);
   c.restore();
   return true;
 }
@@ -284,10 +311,10 @@ function puPortrait(k, d, era, side, name) {
 // side-coloured outline so the figures stand out against busy terrain (cities, forests)
 const PU_PAD = 7, PU_OL = new Map();
 function puOutline(n, im, side) {
-  const key = n + '|' + side; let cv = PU_OL.get(key); if (cv) return cv;
+  const key = n + '|' + side + CF.cP + CF.cE, tint = side === 'P' ? CF.cP === '#5a4aa8' ? 'rgba(140,190,255,.9)' : CF.cP : CF.cE === '#b03a2a' ? 'rgba(255,110,90,.9)' : CF.cE; let cv = PU_OL.get(key); if (cv) return cv;
   cv = hdCanvas(im.width + PU_PAD * 2, im.height + PU_PAD * 2); const g = cv.getContext('2d');
   for (let a = 0; a < 16; a++) { const r = a % 2 ? 3.5 : 4; g.drawImage(im, PU_PAD + Math.cos(a * Math.PI / 8) * r, PU_PAD + Math.sin(a * Math.PI / 8) * r); }
-  g.globalCompositeOperation = 'source-in'; g.fillStyle = side === 'P' ? 'rgba(140,190,255,.9)' : 'rgba(255,110,90,.9)'; g.fillRect(0, 0, cv.width, cv.height);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = tint; g.fillRect(0, 0, cv.width, cv.height);
   g.globalCompositeOperation = 'source-over'; g.filter = 'brightness(1.08) contrast(1.08)'; g.drawImage(im, PU_PAD, PU_PAD); g.filter = 'none';
   PU_OL.set(key, cv); return cv;
 }
@@ -338,5 +365,54 @@ function geoHD(W, H, P, hl, opt, m) {
   c.lineJoin = 'round'; c.strokeStyle = 'rgba(30,18,6,.85)'; c.lineWidth = Math.max(3, ps * 1.6); c.stroke(hotP);
   c.setLineDash([ps * 3, ps * 2]); c.strokeStyle = '#e8c048'; c.lineWidth = Math.max(1.5, ps * .8); c.stroke(hotP); c.setLineDash([]);
   const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .4, W / 2, H / 2, Math.max(W, H) * .72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
-  return { g, ps, w, h, blit(cc) { cc.imageSmoothingEnabled = true; cc.drawImage(hi, 0, 0, W, H); cc.imageSmoothingEnabled = false; cc.drawImage(lo, 0, 0, w * ps, h * ps); cc.imageSmoothingEnabled = true; } };
+  return { hd: true, g, ps, w, h, blit(cc) { cc.imageSmoothingEnabled = true; cc.drawImage(hi, 0, 0, W, H); cc.imageSmoothingEnabled = false; cc.drawImage(lo, 0, 0, w * ps, h * ps); cc.imageSmoothingEnabled = true; } };
 }
+
+// ---------- painted markers of the campaign map: road, march arrows, towns, camps, flags, the leader ----------
+function hdFlag(c, x, y, h, cols, lost) {   // waving cloth on a pole, (x, y) = foot of the pole
+  const w = h * .62, fh = h * .42, n = 14;
+  c.save(); c.translate(x, y); if (lost) c.rotate(.5);
+  c.lineCap = 'round'; c.strokeStyle = '#2a1808'; c.lineWidth = Math.max(2, h * .07); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -h); c.stroke();
+  c.strokeStyle = '#9a7038'; c.lineWidth = Math.max(1, h * .035); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -h); c.stroke();
+  c.fillStyle = '#e8c048'; c.beginPath(); c.arc(0, -h, Math.max(1.5, h * .05), 0, 7); c.fill();
+  const wv = u => Math.sin(u * 5.2) * h * .05 * u, top = -h * .96;
+  cols.forEach((col, i) => {
+    const a = top + fh * i / cols.length, b = top + fh * (i + 1) / cols.length;
+    c.beginPath(); for (let k = 0; k <= n; k++) c.lineTo(w * k / n, a + wv(k / n)); for (let k = n; k >= 0; k--) c.lineTo(w * k / n, b + wv(k / n)); c.closePath(); c.fillStyle = lost ? pxSh(col, -.4) : col; c.fill();
+  });
+  const path = () => { c.beginPath(); for (let k = 0; k <= n; k++) c.lineTo(w * k / n, top + wv(k / n)); for (let k = n; k >= 0; k--) c.lineTo(w * k / n, top + fh + wv(k / n)); c.closePath(); };
+  const g = c.createLinearGradient(0, 0, w, 0); for (const [p, a] of [[0, .28], [.22, 0], [.45, .3], [.68, 0], [1, .32]]) g.addColorStop(p, `rgba(0,0,0,${a})`); path(); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(30,16,4,.75)'; c.lineWidth = 1; c.stroke();
+  c.restore();
+}
+function hdSprite(c, im, x, y, h, opt) {   // painting with a soft dark rim and a ground shadow; (x, y) = feet
+  const w = h * im.width / im.height; opt = opt || {};
+  c.fillStyle = 'rgba(0,0,0,.38)'; c.beginPath(); c.ellipse(x, y, w * .42, h * .07, 0, 0, 7); c.fill();
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.translate(x, y); if (opt.flip) c.scale(-1, 1); c.shadowColor = opt.glow || 'rgba(15,8,2,.9)'; c.shadowBlur = opt.glow ? 9 : 3; if (opt.dim) c.filter = 'saturate(.55) brightness(.75)';
+  c.drawImage(im, -w / 2, -h, w, h); c.restore(); return w;
+}
+function hdMapMarks(c, cp, st, pts, towns, nextI, size) {
+  const u = Math.max(26, Math.min(46, size / 15)), out = [];
+  // dirt road, gently curved
+  const mid = i => { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], s = (i % 2 ? 1 : -1) * .1; return [(x0 + x1) / 2 - (y1 - y0) * s, (y0 + y1) / 2 + (x1 - x0) * s]; };
+  const road = new Path2D(); pts.forEach(([x, y], i) => { if (!i) road.moveTo(x, y); else { const m = mid(i); road.quadraticCurveTo(m[0], m[1], x, y); } });
+  c.save(); c.lineCap = c.lineJoin = 'round';
+  for (const [w, s] of [[7, 'rgba(40,24,8,.45)'], [5, '#8a6a40'], [3, '#b8966064']]) { c.lineWidth = w * u / 34; c.strokeStyle = s; c.stroke(road); } c.restore();
+  if (CF.gMapArrows && nextI >= 0) for (let i = pts.length - 1; i >= Math.max(1, nextI); i--) {   // the stretch to march now is drawn last, on top
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], m = mid(i), len = Math.hypot(x1 - x0, y1 - y0), now = i === nextI, a = u * .24; if (len < u) continue;
+    for (let d = u * .7; d < len - u * .5; d += u * .78) { const t = d / len, q = 1 - t, x = q * q * x0 + 2 * q * t * m[0] + t * t * x1, y = q * q * y0 + 2 * q * t * m[1] + t * t * y1, an = Math.atan2(q * (m[1] - y0) + t * (y1 - m[1]), q * (m[0] - x0) + t * (x1 - m[0]));
+      c.save(); c.translate(x, y); c.rotate(an); c.beginPath(); c.moveTo(-a, -a * .8); c.quadraticCurveTo(0, -a * .35, a, 0); c.quadraticCurveTo(0, a * .35, -a, a * .8); c.quadraticCurveTo(-a * .45, 0, -a, -a * .8); c.closePath();
+      c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 3; c.fillStyle = now ? '#5ec24a' : '#a8382a'; c.globalAlpha = now ? 1 : .8; c.fill(); c.shadowBlur = 0; c.strokeStyle = now ? '#d8f4b8' : '#f0b090'; c.lineWidth = .8; c.stroke(); c.restore(); }
+  }
+  for (const [x, y] of towns) for (const [n, dx, dy, s] of [['b_townhouse', -.36, -.04, .5], ['b_church', .02, -.1, .78], ['b_cottage', .38, 0, .42]]) if (PART.img[n]) hdSprite(c, PART.img[n], x + dx * u, y + dy * u, u * s * .9);
+  const order = pts.map((p, i) => i).sort((a, b) => pts[a][1] - pts[b][1]);
+  for (const i of order) {
+    const b = cp.battles[i], d = st.done[b.id], un = unlocked(cp, i), [x, y] = pts[i], era = +b.date.slice(0, 4);
+    if (un && !d) {
+      const n = puHero('P', era), im = puImg(n), h = u * 1.75 * CF.gHero; hdFlag(c, x - u * .5 * CF.gHero, y - 1, h * 1.02, cp.flagP);
+      const w = im ? hdSprite(c, im, x, y, h, { glow: i === nextI ? 'rgba(255,225,120,.95)' : null, flip: PU_LEFT.has(n) }) : 0; out[i] = { h: h * 1.02, dx: Math.max(u * .6, w / 2 + 4) };
+    } else if (d) { hdFlag(c, x, y, u * 1.05, d.won ? cp.flagP : cp.flagE, !d.won); out[i] = { h: u * 1.1, dx: u * .85 }; }
+    else { const im = PART.img.o_wagon; if (im) hdSprite(c, im, x, y, u * .5, { dim: true }); hdFlag(c, x - u * .42, y, u * .75, cp.flagE); out[i] = { h: u * .8, dx: u * .62 }; }
+  }
+  return out;
+}
+PU.p.then(() => { const e = document.getElementById('cmap'); if (typeof CUR !== 'undefined' && CUR && e && e.classList.contains('on')) drawCmap(); });

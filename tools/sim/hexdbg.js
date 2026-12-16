@@ -1,7 +1,7 @@
 const fs = require('fs'), vm = require('vm'); const W=process.argv[4]||'web', id=process.argv[2];
 const ctx = { console, Math, performance: { now: () => Date.now() }, module: undefined }; vm.createContext(ctx);
 const camps = fs.readdirSync(W + '/js').filter(f => /^c\d/.test(f)).map(f => f.replace('.js', ''));
-for (const f of ['i18n', 'units', 'battle', 'hexb', 'c1794', ...camps.filter(c=>c!=='c1794')]) vm.runInContext(fs.readFileSync(W + '/js/' + f + '.js', 'utf8').replace(/^const |^let /gm, 'var '), ctx, { filename: f });
+for (const f of ['i18n', 'config', 'units', 'battle', 'hexb', 'c1794', ...camps.filter(c=>c!=='c1794')]) vm.runInContext(fs.readFileSync(W + '/js/' + f + '.js', 'utf8').replace(/^const |^let /gm, 'var '), ctx, { filename: f });
 const b = ctx.CAMPAIGNS.flatMap(c=>c.battles).find(b=>b.id===id);
 ctx.startBattle(Object.assign({}, b, { era: +b.date.slice(0, 4) }), { diff: 1, reserve: [] }); const B = ctx.B; B.auto = true;
 console.log('map', B.map.C, B.map.R); for (let r=0;r<B.map.R;r++){ let s=(r&1?' ':''); for(let c=0;c<B.map.C;c++){const i=r*B.map.C+c; const u=B.byId.get(B.occ[i]); s+=(u?(u.side==='P'?'P':'E'):B.map.g[i])+' ';} console.log(s);}

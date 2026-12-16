@@ -6,7 +6,7 @@ const W = process.argv[2] || 'web', only = process.argv[3] || 'all', runs = +(pr
 const ctx = { console, Math, performance: { now: () => Date.now() }, module: undefined }; vm.createContext(ctx);
 const camps = fs.readdirSync(W + '/js').filter(f => /^c\d/.test(f)).map(f => f.replace('.js', ''));
 const order = ['c1794', ...camps.filter(c => c !== 'c1794')];
-for (const f of ['i18n', 'units', 'battle', 'hexb', ...order]) vm.runInContext(fs.readFileSync(W + '/js/' + f + '.js', 'utf8').replace(/^const |^let /gm, 'var '), ctx, { filename: f });
+for (const f of ['i18n', 'config', 'units', 'battle', 'hexb', ...order]) vm.runInContext(fs.readFileSync(W + '/js/' + f + '.js', 'utf8').replace(/^const |^let /gm, 'var '), ctx, { filename: f });
 const TARGET = { 2: .2, 3: .08 };
 function rate(b, diff, k) {
   let w = 0;

@@ -4,7 +4,7 @@
 const fs = require('fs'), vm = require('vm'); const W = process.argv[2], id = process.argv[3], D = +(process.argv[4] || 3);   // 2 = Hard, 3 = Hell
 const ctx = { console, Math, performance }; vm.createContext(ctx);
 const cs = fs.readdirSync(W + '/js').filter(f => /^c\d/.test(f)).map(f => f.slice(0, -3));
-for (const f of ['i18n', 'units', 'battle', 'hexb', 'c1794', ...cs.filter(c => c !== 'c1794')]) vm.runInContext(fs.readFileSync(W + '/js/' + f + '.js', 'utf8').replace(/^const |^let /gm, 'var '), ctx);
+for (const f of ['i18n', 'config', 'units', 'battle', 'hexb', 'c1794', ...cs.filter(c => c !== 'c1794')]) vm.runInContext(fs.readFileSync(W + '/js/' + f + '.js', 'utf8').replace(/^const |^let /gm, 'var '), ctx);
 const b = ctx.CAMPAIGNS.flatMap(c => c.battles).find(b => b.id === id), NS = [0, 5, 10, 99];
 function game(h, k, N) {
   ctx.startBattle(Object.assign({}, b, { era: +b.date.slice(0, 4), dk: [k, k], hard: [h, h] }), { diff: D, train: 0, supply: 0, reserve: [], headless: true });

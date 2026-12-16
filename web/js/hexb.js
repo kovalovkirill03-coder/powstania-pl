@@ -62,13 +62,14 @@ function adjFoes(u) { return hNb(u.i).map(uAt).filter(o => o && o.side !== u.sid
 // ---------- setup ----------
 function mkUnit(side, sp, extra) {
   const [k, x, y, o] = sp; const d = U[k]; if (!d) { console.warn('unknown unit', k); return null; }
-  const opt = o || {}, men = opt.men || d.men, st = hexStats(d);
-  const morMax = Math.min(100, (opt.mor || d.mor) + (extra && extra.mor || 0) + (side === 'E' && B.legend ? 12 : 0));
+  const opt = o || {}, men = opt.rid ? opt.men : Math.max(1, Math.round((opt.men || d.men) * (side === 'P' ? CF.menP : CF.menE))), st = hexStats(d);
+  if (st.mp > 0) st.mp = Math.max(1, st.mp + (side === 'P' ? CF.mpP : CF.mpE));
+  const morMax = Math.max(1, Math.min(100, (opt.mor || d.mor) + (extra && extra.mor || 0) + (side === 'E' && B.legend ? CF.legMor : 0) + (side === 'P' ? CF.morP : CF.morE)));
   return {
     id: ++B.nid, k, d, side, i: -1, x, y, men, max: men, mor: morMax, morMax, rout: false, gone: null, name: opt.name || null, isCmd: d.cls === 'cmd',
-    ai: opt.ai || (side === 'E' ? 'defend' : null), wakeH: opt.wake != null ? Math.max(1, Math.round(opt.wake / 2)) : null, wakeR: opt.wakeT != null ? Math.max(1, Math.ceil(opt.wakeT / ROUND_S)) : null,
+    ai: side === 'E' && CF.aiAll ? 'attack' : opt.ai || (side === 'E' ? 'defend' : null), wakeH: opt.wake != null ? Math.max(1, Math.round(opt.wake / 2)) : null, wakeR: opt.wakeT != null ? Math.max(1, Math.ceil(opt.wakeT / ROUND_S)) : null,
     goal: opt.goal || null, post: -1, arm: d.arm || 0, armMax: d.arm || 0, fireM: (extra && extra.fire) || 1, seed: Math.floor(Math.random() * 1e6), rid: opt.rid || null,
-    mp: st.mp, hr: st.hr, ini: st.ini + Math.random() * .01, retal: 1, def: false, waited: false, lastHitR: -9, face: side === 'P' ? 1 : -1,
+    mp: st.mp, hr: st.hr, ini: st.ini + Math.random() * .01, retal: CF.retalN, def: false, waited: false, lastHitR: -9, face: side === 'P' ? 1 : -1,
   };
 }
 function addUnit(u, i) {
@@ -84,24 +85,30 @@ function freeNear(u, i) {
 }
 // Hard/Hell can also change the battle itself: spec.hard = [forHard, forHell], each { E, R: units added to the enemy; limit: seconds }
 function hardSpec(b, diff) {
-  const h = b.hard && diff >= 2 && b.hard[diff - 2]; if (!h) return b;
-  return Object.assign({}, b, { hard: null, E: b.E.concat(h.E || []), R: (b.R || []).concat(h.R || []), obj: h.limit ? Object.assign({}, b.obj, { limit: h.limit }) : b.obj });
+  b = cfgLimits(b); const h = CF.hardExtra && b.hard && diff >= 2 && b.hard[diff - 2]; if (!h) return b;
+  return Object.assign({}, b, { hard: null, E: b.E.concat(h.E || []), R: (b.R || []).concat(h.R || []), obj: h.limit && CF.limOn ? Object.assign({}, b.obj, { limit: h.limit * CF.limK }) : b.obj });
+}
+// round limits and holding times scaled by the config
+function cfgLimits(b) {
+  const o = b.obj; if (!o || (CF.limOn && CF.limK === 1 && CF.holdK === 1)) return b;
+  const q = Object.assign({}, o); if (q.limit) { if (CF.limOn) q.limit *= CF.limK; else delete q.limit; } if (q.time) q.time *= CF.holdK; if (q.hold || q.type === 'capture') q.hold = (q.hold || 30) * CF.holdK;
+  return Object.assign({}, b, { obj: q });
 }
 function startBattle(spec, opt) {
-  spec = hardSpec(spec, opt.diff);
+  cfgRules(); spec = hardSpec(spec, opt.diff);
   const tile = genMap(spec.map);
   B = {
     spec, opt, tile, map: null, units: [], byId: new Map(), nid: 0, round: 0, queue: [], qi: 0, cur: null, over: null, msgs: [], msgN: 0, ev: [], auto: false,
-    home: spec.home || 'w', obj: spec.obj || { type: 'rout' }, diff: Object.assign({}, DIFF[opt.diff == null ? 1 : opt.diff]), legend: !!spec.legend,
+    home: spec.home || 'w', obj: spec.obj || { type: 'rout' }, diff: diffOf(opt.diff == null ? 1 : opt.diff), legend: !!spec.legend,
     escaped: 0, startMen: 0, lostE: 0, lostP: 0, hold: 0, lostT: 0, events: (spec.ev || []).map(e => Object.assign({ done: false }, e)),
     reinf: (spec.R || []).map(r => Object.assign({ done: false }, r)), flags: opt.flags || {}, captured: 0, headless: !!opt.headless,
   };
   B.forts = new Map(); B.map = hexDown(tile); B.occ = new Int32Array(B.map.C * B.map.R);
-  if (B.legend) B.diff.e *= 1.3;
-  if (spec.dk && opt.diff >= 2) { const k = spec.dk[opt.diff - 2]; B.diff.e = 1 + (B.diff.e - 1) * k; B.diff.p = 1 + (B.diff.p - 1) * k; }   // per-battle tuning of Hard/Hell: as hard as possible while some line of play still wins
+  if (B.legend) B.diff.e *= CF.legDmg;
+  if (CF.dkOn && spec.dk && opt.diff >= 2) { const k = spec.dk[opt.diff - 2]; B.diff.e = 1 + (B.diff.e - 1) * k; B.diff.p = 1 + (B.diff.p - 1) * k; }   // per-battle tuning of Hard/Hell: as hard as possible while some line of play still wins
   const o = B.obj;
   if (o.x != null) { B.zone = { i: hOf(o.x, o.y), r: Math.max(1, Math.floor(o.r / 2 + .25)) }; }
-  B.ex = { fire: 1 + .08 * (opt.train || 0), mor: 8 * (opt.supply || 0) };
+  B.ex = { fire: 1 + CF.trainPct / 100 * (opt.train || 0), mor: CF.supMor * (opt.supply || 0) };
   for (const s of spec.P || []) { const u = mkUnit('P', s, B.ex); if (u && addUnit(u, hOf(s[1] + .5, s[2] + .5))) B.startMen += u.men; }
   for (const s of spec.E || []) { const u = mkUnit('E', s); if (u) addUnit(u, hOf(s[1] + .5, s[2] + .5)); }
   const P0 = B.units.filter(u => u.side === 'P');
@@ -140,7 +147,7 @@ function startRound() {
     if (e.type === 'wake') for (const u of B.units) if (alive(u) && u.side === 'E' && (!e.k || u.k === e.k)) u.ai = 'attack';
     if (e.msg) msg(L(e.msg), e.cls || 'info');
   }
-  for (const u of B.units) { u.retal = 1; u.waited = false; }
+  for (const u of B.units) { u.retal = CF.retalN; u.waited = false; }
   B.queue = B.units.filter(alive).sort((a, b) => (b.ini - a.ini) || (a.side === 'P' ? -1 : 1) || a.id - b.id).map(u => u.id);
   B.qi = -1; ev({ k: 'round', n: B.round });
   nextUnit();
@@ -148,7 +155,7 @@ function startRound() {
 function endRound() {
   for (const u of B.units) {
     if (!alive(u) || u.rout) continue;
-    if (u.lastHitR < B.round) { let reg = 4; if (B.units.some(o => o !== u && o.isCmd && alive(o) && o.side === u.side && hDist(o.i, u.i) <= 3)) reg += 3; u.mor = Math.min(u.morMax, u.mor + reg); }
+    if (u.lastHitR < B.round) { let reg = CF.morReg; if (B.units.some(o => o !== u && o.isCmd && alive(o) && o.side === u.side && hDist(o.i, u.i) <= CF.cmdR)) reg += CF.cmdReg; u.mor = Math.min(u.morMax, u.mor + reg); }
   }
   const o = B.obj;
   if (o.type === 'capture' && B.zone) {
@@ -170,7 +177,7 @@ function nextUnit() {
     const u = B.byId.get(B.queue[B.qi]);
     if (!alive(u)) continue;
     B.cur = u; u.def = false; u.moved = 0;
-    if (u.rout && u.mor >= 35 && u.lastHitR < B.round - 1) { u.rout = false; msg(uname(u) + ' — ' + T('unitRallied'), u.side === 'P' ? 'good' : 'bad'); }
+    if (u.rout && u.mor >= CF.rallyAt && u.lastHitR < B.round - 1) { u.rout = false; msg(uname(u) + ' — ' + T('unitRallied'), u.side === 'P' ? 'good' : 'bad'); }
     if (u.mp === 0 && u.hr === 0) { continue; }
     return;
   }
@@ -196,13 +203,13 @@ function reach(u, limit, avoid) {
 function pathTo(R, i) { const p = []; while (i >= 0 && R.cost[i] > 0) { p.push(i); i = R.prev[i]; } return p.reverse(); }
 
 // ---------- combat maths ----------
-function sideMul(u) { return (u.side === 'P' ? B.diff.p : B.diff.e) * u.fireM * (.5 + Math.min(Math.max(u.mor, 0), 100) / 200); }
+function sideMul(u) { return (u.side === 'P' ? B.diff.p : B.diff.e) * u.fireM * (u.side === 'P' ? CF.dmgP : CF.dmgE) * (.5 + Math.min(Math.max(u.mor, 0), 100) / 200); }
 const maxRange = u => 99;   // every shooter can reach across the whole field; distance lowers the hit chance instead
 // hit chance by distance as a share of the field width: 25% → 75%, 50% → 40%, 100% → 10% (point blank 95%)
 function hitP(u, t, from) {
-  const f = hDist(from == null ? u.i : from, t.i) / Math.max(1, B.map.C - 1), P = [[0, .95], [.25, .75], [.5, .4], [1, .1]];
+  const f = hDist(from == null ? u.i : from, t.i) / Math.max(1, B.map.C - 1), P = [[0, CF.hit0], [.25, CF.hit25], [.5, CF.hit50], [1, CF.hit100]];
   for (let k = 1; k < P.length; k++) if (f <= P[k][0]) { const [x0, y0] = P[k - 1], [x1, y1] = P[k]; return y0 + (y1 - y0) * (f - x0) / (x1 - x0); }
-  return .1;
+  return CF.hit100;
 }
 function effRange(u) { return u.hr + (hTer(u.i) === 'H' ? 1 : 0); }
 function canShoot(u, t) {
@@ -224,7 +231,7 @@ function hLine(a, b) {
   return out;
 }
 function canSee(u, t) {
-  if (u.k === 'samolot') return true;
+  if (u.k === 'samolot' || !CF.losOn) return true;
   const d = hDist(u.i, t.i); if (d <= 2) return true;
   const tt = hTer(t.i);
   if (tt === 'F' && d > 2 && !(t.firedR >= B.round - 1)) return false;   // a quiet unit in a forest is spotted only up close
@@ -244,7 +251,7 @@ const canStartMelee = u => u.d.mel > 0 && !['art', 'mg', 'tank', 'train'].includ
 function canHurtMelee(u, t) { return t.arm ? !!u.d.at : u.d.mel > 0; }
 function shotCas(u, t, rf) {
   const d = hDist(u.i, t.i), hr = effRange(u); if (d > maxRange(u)) return 0;
-  const acc = hTer(u.i) === 'H' ? 1.1 : 1, mul = sideMul(u) * (t.def ? .8 : 1), cls = u.d.cls;
+  const acc = hTer(u.i) === 'H' ? CF.hillAcc : 1, cls = u.d.cls, mul = sideMul(u) * (t.def ? CF.defShot : 1) * (cls === 'art' ? CF.kArt : ['mg', 'tank', 'train'].includes(cls) ? CF.kMg : CF.kFire);
   const cover = Math.min(.8, Math.max(TER[hTer(t.i)].cv, fortOf(t)) + (t.marchR === B.round || t.marchR === B.round - 1 && t.marchQ > B.qi ? .2 : 0));   // units on the march are harder to hit
   if (t.arm) { if (cls === 'art') return u.d.fire * 10 * acc * rf * mul; return u.d.at ? u.d.at * 1.2 * acc * rf * mul : 0; }
   if (cls === 'art') return u.d.fire * 3.2 * acc * (1 - cover * .6) * rf * mul;
@@ -254,19 +261,19 @@ function shotCas(u, t, rf) {
   return cas * Math.min(1, Math.sqrt(t.men / 30));   // small, dispersed groups are harder to hit
 }
 function meleeCas(u, t, moved, rf, retal) {
-  if (t.arm) return u.d.at ? u.d.at * .6 * rf * sideMul(u) : 0;
+  if (t.arm) return u.d.at ? u.d.at * .6 * rf * sideMul(u) * CF.kMelee : 0;
   if (u.d.mel <= 0) return 0;
   const fort = fortOf(t), cv = Math.max(TER[hTer(t.i)].cv, fort), ch = fort ? 1 : chargeF(u, moved);
-  return Math.min(u.men, 50) * u.d.mel * .32 * sideMul(u) * ch * (cv >= .45 && !t.rout ? .75 : 1) * (t.rout ? 1.6 : 1) * (t.def ? .7 : 1) * (fort ? .75 : 1) * rf * (retal ? (hasTr(t, 'lava') ? .3 : .6) : 1);
+  return Math.min(u.men, 50) * u.d.mel * .32 * CF.kMelee * sideMul(u) * ch * (cv >= .45 && !t.rout ? .75 : 1) * (t.rout ? 1.6 : 1) * (t.def ? CF.defMel : 1) * (fort ? .75 : 1) * rf * (retal ? (hasTr(t, 'lava') ? .5 : 1) * CF.retal : 1);
 }
-function chargeF(u, moved) { return isShock(u) && moved >= 2 ? 1 + Math.min(.3, moved * .07) : 1; }
+function chargeF(u, moved) { return isShock(u) && moved >= 2 ? 1 + Math.min(CF.chMax, moved * CF.chStep) : 1; }
 function applyCas(t, cas, src, kind) {
   if (!alive(t) || cas <= 0) return 0;
   if (t.arm) return 0;
-  if (t.isCmd) cas *= .25;   // the commander's escort shields him
+  if (t.isCmd) cas *= CF.cmdShield;   // the commander's escort shields him
   cas = Math.min(cas, t.men); t.men -= cas; t.lastHitR = B.round;
   if (t.side === 'P') B.lostP += cas; else B.lostE += cas;
-  t.mor -= cas / t.max * 85 + (kind === 'art' ? 3 : 0);
+  t.mor -= cas / t.max * CF.morHit + (kind === 'art' ? 3 : 0);
   ev({ k: 'hit', id: t.id, cas, men: t.men });
   if (t.men < 1) {
     if (t.d.cls === 'art' && kind === 'melee' && src && src.side !== t.side && src.d.cls !== 'art') { captureGun(t, src); return cas; }
@@ -287,7 +294,7 @@ function kill(u) {
 }
 function cmdLost(side) {
   msg(side === 'P' ? T('cmdDead') : '★ ' + T('cmdDead').split('!')[0] + '!', side === 'P' ? 'bad' : 'good');
-  for (const o of B.units) if (alive(o) && o.side === side) { o.mor -= 10; checkRout(o); }
+  for (const o of B.units) if (alive(o) && o.side === side) { o.mor -= CF.cmdLoss; checkRout(o); }
 }
 function captureGun(t, src) {
   t.side = src.side; t.men = 6; t.max = 14; t.mor = 50; t.morMax = 66; t.rout = false; t.ai = src.side === 'E' ? 'defend' : null; t.face = src.face;
@@ -295,7 +302,7 @@ function captureGun(t, src) {
   if (src.side === 'P') { B.lostE += 8; msg(T('gunsCaptured'), 'good'); }
 }
 function checkRout(u) {
-  if (!alive(u) || u.rout || u.mor >= 18) return;
+  if (!alive(u) || u.rout || u.mor >= CF.routAt) return;
   u.rout = true; msg(uname(u) + ' ' + T('routing'), u.side === 'P' ? 'bad' : 'good'); ev({ k: 'rout', id: u.id });
   for (const o of B.units) if (o !== u && alive(o) && o.side === u.side && !o.rout && hDist(o.i, u.i) <= 1) { o.mor -= 3; }
 }
@@ -327,12 +334,12 @@ function actShoot(u, t) {
   if (!canShoot(u, t)) return false;
   faceTo(u, t); const cls = u.d.cls; u.firedR = B.round;
   ev({ k: 'shot', id: u.id, to: t.i, tid: t.id, kind: cls === 'art' ? 'shell' : (cls === 'mg' || cls === 'tank' || cls === 'train') ? 'burst' : u.k === 'tatar' ? 'arrow' : 'ball' });
-  const rf = .8 + Math.random() * .4;
+  const rf = 1 - CF.spread + Math.random() * 2 * CF.spread;
   if (Math.random() > hitP(u, t)) { ev({ k: 'miss', id: t.id }); endTurn(); return true; }   // missed
   if (t.arm) dmgArm(t, shotCas(u, t, rf));
   else {
     applyCas(t, shotCas(u, t, rf), u, cls === 'art' ? 'art' : 'fire');
-    if (cls === 'art') for (const j of hNb(t.i)) { const o = uAt(j); if (o && o.side === t.side && alive(o)) { if (o.arm) dmgArm(o, u.d.fire * 3 * rf * sideMul(u)); else applyCas(o, shotCas(u, o, rf) * .35, u, 'art'); } }
+    if (cls === 'art') for (const j of hNb(t.i)) { const o = uAt(j); if (o && o.side === t.side && alive(o)) { if (o.arm) dmgArm(o, u.d.fire * 3 * rf * sideMul(u)); else applyCas(o, shotCas(u, o, rf) * CF.splash, u, 'art'); } }
     if ((cls === 'tank' || cls === 'train') && alive(t)) { t.mor -= 2; checkRout(t); }
   }
   endTurn(); return true;
@@ -355,7 +362,7 @@ function actAttack(u, t, from) {
   endTurn(); return true;
 }
 function hitMelee(u, t, moved, retal) {
-  const rf = .8 + Math.random() * .4, v = meleeCas(u, t, moved, rf, retal);
+  const rf = 1 - CF.spread + Math.random() * 2 * CF.spread, v = meleeCas(u, t, moved, rf, retal);
   if (t.arm) dmgArm(t, v); else applyCas(t, v, u, 'melee');
 }
 // routed units run for their own edge
@@ -477,20 +484,20 @@ function checkEnd(roundEnd) {
   else if (o.type === 'escape') { if (allE) return win(); }   // nobody left to stop the column: the way out is open
 }
 function end(win) {
-  let autoLoss = false; if (win && !B.headless && (B.autoTurns || 0) * 2 > (B.pTurns || 0)) { win = false; autoLoss = true; }   // the autopilot fought most of the battle: no victory without a human commander
+  let autoLoss = false; if (win && !CF.autoWin && !B.headless && (B.autoTurns || 0) * 2 > (B.pTurns || 0)) { win = false; autoLoss = true; }   // the autopilot fought most of the battle: no victory without a human commander
   B.over = { win, round: B.round, autoLoss };
   const surv = B.units.filter(u => u.side === 'P' && (alive(u) || u.gone === 'fled' || u.gone === 'escaped')).reduce((s, u) => s + u.men, 0);
   B.over.lossP = Math.max(0, Math.round(B.startMen - surv)); B.over.startMen = B.startMen; B.over.lossE = Math.round(B.lostE);
   const lr = B.over.lossP / Math.max(1, B.startMen);
-  B.over.stars = win ? (lr < .25 ? 3 : lr < .5 ? 2 : 1) : 0;
+  B.over.stars = win ? (lr < CF.star3 ? 3 : lr < CF.star2 ? 2 : 1) : 0;
   B.over.reserve = B.units.filter(u => u.res && u.side === 'P' && (alive(u) || u.gone === 'fled' || u.gone === 'escaped')).map(u => ({ rid: u.rid, men: Math.max(1, Math.round(u.men)) }));
 }
 // expected damage range for the UI
 function preview(u, t, from) {
-  if (canShoot(u, t) && from == null) { const a = shotCas(u, t, .8), b = shotCas(u, t, 1.2); return { kind: 'shot', a, b, arm: !!t.arm, hit: hitP(u, t) }; }
+  if (canShoot(u, t) && from == null) { const a = shotCas(u, t, 1 - CF.spread), b = shotCas(u, t, 1 + CF.spread); return { kind: 'shot', a, b, arm: !!t.arm, hit: hitP(u, t) }; }
   const R = from != null && from !== u.i ? reach(u) : null, moved = R ? pathTo(R, from).length : 0;
   const save = u.i; if (from != null) u.i = from;
-  const a = meleeCas(u, t, moved, .8, false), b = meleeCas(u, t, moved, 1.2, false); u.i = save;
+  const a = meleeCas(u, t, moved, 1 - CF.spread, false), b = meleeCas(u, t, moved, 1 + CF.spread, false); u.i = save;
   return { kind: 'melee', a, b, arm: !!t.arm, charge: chargeF(u, moved) > 1 };
 }
 function objRoundsLeft() {

@@ -1,9 +1,9 @@
 // ================= App: screens, progress, campaign map, camp, encyclopedia =================
 const SKEY = 'powstania_pl_v1';
 let S = load();
-function load() { try { return Object.assign({ lang: 'pl', snd: true, diff: 1, c: {}, seen: {} }, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) { return { lang: 'pl', snd: true, diff: 1, c: {}, seen: {} }; } }
+function load() { try { return Object.assign({ lang: 'pl', diff: 1, c: {}, seen: {} }, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) { return { lang: 'pl', diff: 1, c: {}, seen: {} }; } }
 function save() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { } }
-LANG = S.lang; sndOn = S.snd;
+LANG = S.lang; if (S.snd === false) { cfgSet('sfxOn', false); } delete S.snd; cfgUnits();
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 let CUR = null, CB = null, stack = [];
@@ -13,10 +13,11 @@ function show(id, push) {
   if (push !== false) stack.push(id);
   const f = { menu: drawMenu, camps: drawCamps, cmap: drawCmap, camp: drawCamp, ency: drawEncy, help: drawHelp, settings: drawSettings }[id];
   if (f) f();
+  const sc = { menu: 'musMenu', camps: 'musMenu', cmap: 'musMap', camp: 'musMap', brief: 'musBrief', battle: 'musBattle' }[id]; if (sc) musScene(sc);
 }
 function back() {
   if ($('mod').classList.contains('on')) { if (modalCancel) modalCancel(); else closeModal(); return true; }
-  const cur = stack[stack.length - 1];
+  const cur = stack[stack.length - 1]; if (cur === 'settings') setTimeout(musScene, 0);
   if (cur === 'battle') { battleMenu(); return true; }
   if (stack.length <= 1) return false;
   stack.pop(); show(stack[stack.length - 1], false); return true;
@@ -37,7 +38,7 @@ function closeModal() { $('mod').classList.remove('on'); modalCancel = null; }
 function labels() {
   document.documentElement.lang = LANG === 'uk' ? 'uk' : LANG;
   $('mTitle').textContent = T('title'); $('mSub').textContent = T('subtitle');
-  $('bCamp').textContent = T('campaigns'); $('bEncy').textContent = T('ency'); $('bHelp').textContent = T('help'); $('bSet').textContent = T('settings');
+  $('bCamp').textContent = T('campaigns'); $('bEncy').textContent = T('ency'); $('bHelp').textContent = T('help'); $('bSet').textContent = T('settings'); if (typeof UPD !== 'undefined') updLabel();
   document.querySelectorAll('[data-back]').forEach(b => b.textContent = '‹ ' + T('back'));
   $('campsTitle').textContent = T('campaigns'); $('encyTitle').textContent = T('ency'); $('helpTitle').textContent = T('help'); $('setTitle').textContent = T('settings');
   $('cmCamp').textContent = '⛺ ' + T('camp'); $('brGo').textContent = '⚔ ' + T('startBattle');
@@ -207,12 +208,12 @@ $('bCamp').onclick = () => show('camps'); $('bEncy').onclick = () => { CUR = nul
 
 // ---------- progress helpers ----------
 function cs(cp) {
-  if (!S.c[cp.id]) S.c[cp.id] = { done: {}, gold: cp.gold0 || 300, reserve: [], train: 0, supply: 0, rid: 0 };
-  const st = S.c[cp.id]; if (!Number.isFinite(st.gold)) st.gold = cp.gold0 || 300;   // repair saves whose treasury became NaN/null (units without a price, v2.0.0)
+  if (!S.c[cp.id]) S.c[cp.id] = { done: {}, gold: Math.round((cp.gold0 || 300) * CF.gold0K), reserve: [], train: 0, supply: 0, rid: 0 };
+  const st = S.c[cp.id]; if (st.gold > 0 && !Number.isInteger(st.gold)) st.gold = Math.round(st.gold); if (!Number.isFinite(st.gold)) st.gold = cp.gold0 || 300;   // repair saves whose treasury became NaN/null (units without a price, v2.0.0)
   for (const id in st.done) if (!st.done[id].won) { S.seen['b_' + id] = 1; delete st.done[id]; }   // old saves: battles skipped after a defeat no longer open the next one
   return st;
 }
-function unlocked(cp, i) { const done = cs(cp).done; return i === 0 || !!done[cp.battles[i - 1].id] || !!done[cp.battles[i].id]; }   // only a victory opens the next battle; won ones stay replayable
+function unlocked(cp, i) { const done = cs(cp).done; return CF.unlockAll || i === 0 || !!done[cp.battles[i - 1].id] || !!done[cp.battles[i].id]; }   // only a victory opens the next battle; won ones stay replayable
 function dateStr(d) { if (!d) return ''; const [y, m, dd] = d.split('-'); const M = { pl: ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], uk: ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'] }[LANG];
   if (!m) return y; if (!dd) return M[+m - 1].replace(/a$/, 'iec') + ' ' + y; return LANG === 'en' ? `${M[+m - 1]} ${+dd}, ${y}` : `${+dd} ${M[+m - 1]} ${y}`; }
 function starStr(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
@@ -244,34 +245,35 @@ function drawCmap() {
   const M = geoPx(W, H, P, cp.region === 'UA' ? ['UKR'] : cp.region === 'PLUA' ? ['POL', 'UKR'] : ['POL'], { inv: projInv(BB, W, H), hd: true }), g = M.g, ps = M.ps;
   const fP = cp.flagP.join(','), fE = cp.flagE.join(',');
   const q = (la, lo) => { const [x, y] = P(la, lo); return [Math.round(x / ps), Math.round(y / ps)]; };
-  const towns = [];
-  for (const [n, la, lo] of CITIES) { const [x, y] = q(la, lo); if (x < 6 || y < 8 || x > M.w - 6 || y > M.h - 4) continue; g.drawImage(pxMapTown(), x - 5, y - 8); towns.push([n, x, y]); }
+  const towns = [], HDM = !!M.hd && CF.gPaint;   // HDM: markers are painted too, at full resolution after the map
+  if (CF.gMapTowns) for (const [n, la, lo] of CITIES) { const [x, y] = q(la, lo); if (x < 6 || y < 8 || x > M.w - 6 || y > M.h - 4) continue; if (!HDM) g.drawImage(pxMapTown(), x - 5, y - 8); towns.push([n, x, y]); }
   // road between battlefields; green arrows on the stretch you can march now, red ones further on
   const pts = cp.battles.map(b => q(b.ll[0], b.ll[1])), pp = pxPen(g);
-  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; for (const [dx, dy, col] of [[0, 1, '#3a2408'], [1, 0, '#3a2408'], [0, 0, '#b8945a']]) pp.Ln(x0 + dx, y0 + dy, x1 + dx, y1 + dy, col); }
+  if (!HDM) for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; for (const [dx, dy, col] of [[0, 1, '#3a2408'], [1, 0, '#3a2408'], [0, 0, '#b8945a']]) pp.Ln(x0 + dx, y0 + dy, x1 + dx, y1 + dy, col); }
   let nextI = cp.battles.findIndex((b, i) => unlocked(cp, i) && !st.done[b.id]);
   const arrowsPx = (i, col) => { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], dd = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0); for (let t = 9; t < dd - 7; t += 7) g.drawImage(pxArrow(col, a), Math.round(x0 + (x1 - x0) * t / dd) - 4, Math.round(y0 + (y1 - y0) * t / dd) - 4); };
-  if (nextI > 0) arrowsPx(nextI, '#4ad04a');
-  for (let i = Math.max(1, nextI + 1); nextI >= 0 && i < pts.length; i++) arrowsPx(i, '#d04a3a');
+  if (!HDM && CF.gMapArrows && nextI > 0) arrowsPx(nextI, '#4ad04a');
+  if (!HDM && CF.gMapArrows) for (let i = Math.max(1, nextI + 1); nextI >= 0 && i < pts.length; i++) arrowsPx(i, '#d04a3a');
   cmapHit = [];
   const frame = ((performance.now() / 400) | 0) % 2;
   cp.battles.forEach((b, i) => {
     const [x, y] = pts[i]; const d = st.done[b.id], un = unlocked(cp, i);
+    cmapHit.push([x * ps, (y - 4) * ps, i]); if (HDM) return;
     pp.R(x - 5, y, 11, 2, 'rgba(0,0,0,.35)');
     if (d) g.drawImage(pxMapFlag(d.won ? fP : fE, !d.won), x - 1, y - 10);
     else if (un) g.drawImage(pxMapHero(cp.flagP[0], fP, frame), x - 8, y - 17);
     else g.drawImage(pxTent(), x - 7, y - 10);
-    cmapHit.push([x * ps, (y - 4) * ps, i]);
   });
   M.blit(c);
+  const mk = HDM ? hdMapMarks(c, cp, st, pts.map(([x, y]) => [x * ps, y * ps]), towns.map(([, x, y]) => [x * ps, y * ps]), nextI, Math.min(W, H)) : null;
   // labels at full resolution
   for (const [n, x, y] of towns) { const t = n[LANG] || n.pl; c.font = 'bold 12px Georgia,serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(20,12,4,.9)'; c.strokeText(t, x * ps, y * ps + 13); c.fillStyle = '#f4e8c8'; c.fillText(t, x * ps, y * ps + 13); c.textAlign = 'left'; }
   cp.battles.forEach((b, i) => {
     const [x0, y0] = pts[i], x = x0 * ps, y = y0 * ps, d = st.done[b.id], un = unlocked(cp, i);
-    const bx = x + 7 * ps, by = y - 2 * ps; c.fillStyle = '#140c06'; c.fillRect(bx - 9, by - 9, 18, 18); c.fillStyle = un ? '#4a3a98' : '#4a4238'; c.fillRect(bx - 8, by - 8, 16, 16); c.fillStyle = un ? '#6a5ab8' : '#5a5248'; c.fillRect(bx - 8, by - 8, 16, 3);
+    const bx = x + (mk ? mk[i].dx : 7 * ps), by = y - 2 * ps; c.fillStyle = '#140c06'; c.fillRect(bx - 9, by - 9, 18, 18); c.fillStyle = un ? '#4a3a98' : '#4a4238'; c.fillRect(bx - 8, by - 8, 16, 16); c.fillStyle = un ? '#6a5ab8' : '#5a5248'; c.fillRect(bx - 8, by - 8, 16, 3);
     c.strokeStyle = '#e0b848'; c.lineWidth = 1; c.strokeRect(bx - 7.5, by - 7.5, 15, 15);
     c.fillStyle = '#fff4d0'; c.font = 'bold 11px Georgia,serif'; c.textAlign = 'center'; c.fillText(i + 1, bx, by + 4); c.textAlign = 'left';
-    ribbon(c, L(b.name), x, y + (un && !d ? -21 * ps : -14 * ps), 13, un && !d);
+    ribbon(c, L(b.name), x, Math.max(14, y + (mk ? -mk[i].h - 12 : un && !d ? -21 * ps : -14 * ps)), 13, un && !d);
     if (d && d.won) { c.font = '12px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#000'; c.fillText(starStr(d.stars), x + 1, y + 7 * ps + 1); c.fillStyle = '#ffd040'; c.fillText(starStr(d.stars), x, y + 7 * ps); c.textAlign = 'left'; }
   });
   // side list
@@ -287,20 +289,21 @@ window.addEventListener('resize', () => { const cur = stack[stack.length - 1]; i
 
 // ---------- camp ----------
 const TRAIN = [150, 250, 400], SUPPLY = [120, 200, 320];
+const upCost = (k, lv) => Math.round((k === 'train' ? TRAIN : SUPPLY)[lv] * CF.upK), unitCost = k => Math.round((U[k].cost || 0) * CF.costK);
 function drawCamp() {
   labels(); const cp = CUR, st = cs(cp);
   $('campTitle').textContent = T('camp') + ' · ' + L(cp.title); $('campGold').textContent = '⚜ ' + st.gold;
-  const up = (k, arr, lbl) => { const lv = st[k]; const c = arr[lv]; return `<div class="row"><div class="grow">${lbl}<br><span style="opacity:.7">${'■'.repeat(lv)}${'□'.repeat(3 - lv)}</span></div>${lv >= 3 ? `<i>${T('maxed')}</i>` : `<button class="small" data-up="${k}" ${st.gold < c ? 'disabled' : ''}>⚜ ${c}</button>`}</div>`; };
-  $('campRec').innerHTML = `<h3>${T('upgrades')}</h3>` + up('train', TRAIN, T('train')) + up('supply', SUPPLY, T('supply')) +
-    `<h3 style="margin-top:14px">${T('recruit')}</h3>` + (cp.recruit || []).map(k => `<div class="row"><div class="grow">${CLS_ICON[U[k].cls]} ${L(U[k].n)} <span style="opacity:.7">(${U[k].men} ${T('men')})</span></div><button class="small" data-rec="${k}" ${st.gold < U[k].cost || st.reserve.length >= 6 ? 'disabled' : ''}>⚜ ${U[k].cost}</button></div>`).join('');
-  $('campRes').innerHTML = `<h3>${T('reserve')} (${st.reserve.length}/6)</h3>` + (st.reserve.length ? st.reserve.map((r, i) => {
-    const miss = r.max - r.men, cost = Math.ceil(miss * U[r.k].cost / r.max * .8);
+  const up = (k, lbl) => { const lv = st[k]; const c = upCost(k, lv); return `<div class="row"><div class="grow">${lbl}<br><span style="opacity:.7">${'■'.repeat(lv)}${'□'.repeat(3 - lv)}</span></div>${lv >= 3 ? `<i>${T('maxed')}</i>` : `<button class="small" data-up="${k}" ${st.gold < c ? 'disabled' : ''}>⚜ ${c}</button>`}</div>`; };
+  $('campRec').innerHTML = `<h3>${T('upgrades')}</h3>` + up('train', T('train').replace('8%', CF.trainPct + '%')) + up('supply', T('supply').replace('+8', '+' + CF.supMor)) +
+    `<h3 style="margin-top:14px">${T('recruit')}</h3>` + (cp.recruit || []).map(k => `<div class="row"><div class="grow">${CLS_ICON[U[k].cls]} ${L(U[k].n)} <span style="opacity:.7">(${U[k].men} ${T('men')})</span></div><button class="small" data-rec="${k}" ${st.gold < unitCost(k) || st.reserve.length >= CF.resMax ? 'disabled' : ''}>⚜ ${unitCost(k)}</button></div>`).join('');
+  $('campRes').innerHTML = `<h3>${T('reserve')} (${st.reserve.length}/${CF.resMax})</h3>` + (st.reserve.length ? st.reserve.map((r, i) => {
+    const miss = r.max - r.men, cost = Math.ceil(miss * unitCost(r.k) / r.max * .8);
     return `<div class="row"><div class="grow">${CLS_ICON[U[r.k].cls]} ${L(U[r.k].n)}<br><span style="opacity:.7">${r.men}/${r.max} ${T('men')}</span></div>${miss > 0 ? `<button class="small" data-ref="${i}" ${st.gold < cost ? 'disabled' : ''}>${T('refill')} ⚜ ${cost}</button>` : ''}<button class="small" data-dis="${i}">✗</button></div>`;
   }).join('') : '<i style="opacity:.6">—</i>');
   const B_ = (sel, f) => document.querySelectorAll(sel).forEach(b => b.onclick = () => { f(b); save(); drawCamp(); });
-  B_('[data-up]', b => { const k = b.dataset.up, c = (k === 'train' ? TRAIN : SUPPLY)[st[k]]; if (st.gold >= c) { st.gold -= c; st[k]++; } });
-  B_('[data-rec]', b => { const k = b.dataset.rec; if (st.gold >= U[k].cost && st.reserve.length < 6) { st.gold -= U[k].cost; st.reserve.push({ rid: ++st.rid, k, men: U[k].men, max: U[k].men }); } });
-  B_('[data-ref]', b => { const r = st.reserve[+b.dataset.ref], cost = Math.ceil((r.max - r.men) * U[r.k].cost / r.max * .8); if (st.gold >= cost) { st.gold -= cost; r.men = r.max; } });
+  B_('[data-up]', b => { const k = b.dataset.up, c = upCost(k, st[k]); if (st.gold >= c) { st.gold -= c; st[k]++; } });
+  B_('[data-rec]', b => { const k = b.dataset.rec; if (st.gold >= unitCost(k) && st.reserve.length < CF.resMax) { st.gold -= unitCost(k); st.reserve.push({ rid: ++st.rid, k, men: U[k].men, max: U[k].men }); } });
+  B_('[data-ref]', b => { const r = st.reserve[+b.dataset.ref], cost = Math.ceil((r.max - r.men) * unitCost(r.k) / r.max * .8); if (st.gold >= cost) { st.gold -= cost; r.men = r.max; } });
   B_('[data-dis]', b => { st.reserve.splice(+b.dataset.dis, 1); });
 }
 
@@ -331,7 +334,7 @@ function launch() {
 }
 
 // ---------- battle controls ----------
-$('bspeed').onclick = () => { BV.spd = BV.spd >= 4 ? 1 : BV.spd * 2; S.bspd = BV.spd; save(); setSpeedBtn(); };
+$('bspeed').onclick = () => { BV.spd = BV.spd >= +CF.spdMax ? 1 : BV.spd * 2; S.bspd = BV.spd; save(); setSpeedBtn(); };
 $('bwait').onclick = () => { if (B && !B.over && playerControls(B.cur) && !BV.anim && !BV.evq.length) { BV.pend = null; actWait(B.cur); pullEvents(); hud(true); } };
 $('bdef').onclick = () => { if (B && !B.over && playerControls(B.cur) && !BV.anim && !BV.evq.length) { BV.pend = null; if (hasTr(B.cur, 'tabor')) actFort(B.cur); else actDefend(B.cur); pullEvents(); hud(true); } };
 $('bauto').onclick = () => { if (B && !B.over) { B.auto = !B.auto; BV.pend = null; hud(true); } };
@@ -341,13 +344,14 @@ $('bmenu').onclick = battleMenu;
 function battleMenu() {
   if (!B || B.over) return;
   modal(`<h2>${esc(L(B.spec.name))}</h2><p>${objText()}</p><p style="opacity:.8;font-size:13px">${T('tipHex')}</p>`,
-    [[T('surrender'), () => { end(false); }], [T('resume'), null]]);
+    [[T('surrender'), () => { end(false); }], [T('settings'), () => show('settings')], [T('resume'), null]]);
 }
 
 // ---------- results ----------
 function battleEnd(r) {
   const cp = CUR, b = cp.battles[CB], st = cs(cp);
-  const reward = r.win ? (150 + 60 * r.stars) * (b.legend ? 2 : 1) : 0;
+  const reward = r.win ? Math.round((CF.rewWin + CF.rewStar * r.stars) * (b.legend ? CF.rewLeg : 1)) : 0;
+  musScene(r.win ? 'musWin' : 'musLose', CF[r.win ? 'musWin' : 'musLose'] !== 'same');
   // reserves: survivors keep men, others lost
   const surv = {}; for (const x of r.reserve) surv[x.rid] = x.men;
   st.reserve = st.reserve.filter(x => surv[x.rid] != null).map(x => Object.assign(x, { men: Math.min(x.max, surv[x.rid]) }));
@@ -395,19 +399,8 @@ function drawEncy() {
   $('encyList').querySelectorAll('.el').forEach(e => e.onclick = () => { encySel = e.dataset.id; drawEncy(); $('encyTxt').scrollTop = 0; });
 }
 
-// ---------- help & settings ----------
+// ---------- help (settings: settings.js) ----------
 function drawHelp() { labels(); $('helpTxt').innerHTML = T('helpText'); }
-function drawSettings() {
-  labels();
-  $('setBody').innerHTML = `<div class="row"><div class="grow">${T('language')}</div>${['pl', 'en', 'uk'].map(l => `<button class="small ${l === LANG ? 'on' : ''}" data-l="${l}">${I18N.langName[l]}</button>`).join('')}</div>
-  <div class="row"><div class="grow">${T('sound')}</div><button class="small ${S.snd ? 'on' : ''}" id="sOn">${T('on')}</button><button class="small ${!S.snd ? 'on' : ''}" id="sOff">${T('off')}</button></div>
-  <div class="row"><div class="grow">${T('difficulty')}</div>${[0, 1, 2, 3].map(d => `<button class="small ${S.diff === d ? 'on' : ''}" data-d="${d}">${T('diff' + d)}</button>`).join('')}</div>
-  <div class="row"><div class="grow"></div><button class="small" id="sReset">${T('resetProgress')}</button></div>`;
-  $('setBody').querySelectorAll('[data-l]').forEach(b => b.onclick = () => setLang(b.dataset.l));
-  $('setBody').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { S.diff = +b.dataset.d; save(); drawSettings(); });
-  $('sOn').onclick = () => { S.snd = sndOn = true; save(); drawSettings(); }; $('sOff').onclick = () => { S.snd = sndOn = false; save(); drawSettings(); };
-  $('sReset').onclick = () => modal(`<p>${T('resetConfirm')}</p>`, [[T('no'), null], [T('yes'), () => { S = { lang: LANG, snd: S.snd, diff: S.diff, c: {}, seen: {} }; save(); drawSettings(); }]]);
-}
 
 const CITIES = [
   [N('Warszawa', 'Warsaw', 'Варшава'), 52.23, 21.01], [N('Kraków', 'Kraków', 'Краків'), 50.06, 19.94], [N('Poznań', 'Poznań', 'Познань'), 52.41, 16.93],
@@ -418,11 +411,3 @@ const CITIES = [
   [N('Białystok', 'Białystok', 'Білосток'), 53.13, 23.16], [N('Żytomierz', 'Zhytomyr', 'Житомир'), 50.25, 28.66], [N('Kamieniec Podolski', 'Kamianets-Podilskyi', 'Кам’янець-Подільський'), 48.68, 26.58],
   [N('Czehryń', 'Chyhyryn', 'Чигирин'), 49.08, 32.66], [N('Biała Cerkiew', 'Bila Tserkva', 'Біла Церква'), 49.8, 30.11], [N('Radom', 'Radom', 'Радом'), 51.4, 21.15],
 ];
-
-// ---------- boot ----------
-labels(); show('menu');
-// dev: #battle=<id>[,auto] opens a battle directly (used for screenshots/tests)
-(() => { const m = location.hash.match(/battle=([\w]+)(,auto)?/); if (!m) return;
-  for (const cp of CAMPAIGNS) { const i = cp.battles.findIndex(b => b.id === m[1]); if (i >= 0) { CUR = cp; show('cmap'); CB = i; launch(); if (m[2]) B.auto = true; return; } }
-  const c = location.hash.match(/cmap=([\w]+)/); })();
-(() => { const c = location.hash.match(/cmap=([\w]+)/); if (!c) return; const cp = CAMPAIGNS.find(x => x.id === c[1]); if (cp) { S.seen['c_' + cp.id] = 1; openCampaign(cp); } })();

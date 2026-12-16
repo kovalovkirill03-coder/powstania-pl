@@ -7,6 +7,10 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
+import android.content.Intent;
+import android.net.Uri;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -22,6 +26,15 @@ public class MainActivity extends Activity {
         s.setAllowFileAccessFromFileURLs(true);   // painted sprites must not taint canvases read back with toDataURL (briefing portraits, turn queue)
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
+        web.setWebViewClient(new WebViewClient() {   // update links open in the browser, which downloads the APK
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if ("file".equals(u.getScheme())) return false;
+                if ("https".equals(u.getScheme()) && "github.com".equals(u.getHost()))
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (android.content.ActivityNotFoundException e) { }
+                return true;
+            }
+        });
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         web.setBackgroundColor(0xff1c1712);
         setContentView(web);
